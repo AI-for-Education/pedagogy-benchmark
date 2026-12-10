@@ -1,5 +1,11 @@
 # Multilingual Pedagogy Benchmark: how this branch works
 
+> **V2 migration note:** the Full899/Gemini 2.5 workflow documented below is retained as a legacy
+> operational reference. New evaluations target the versioned Core300 releases declared under
+> `configs/releases/` and must use the native Fab Bench path once that migration is complete. Do
+> not launch new paid runs with the legacy runner in the meantime. Human-reviewed Core300
+> preparation and validation are documented in the dedicated section below.
+
 This branch (`multilingual_base`) runs and maintains the
 [Fab AI Multilingual Pedagogy Benchmark](https://www.fab-ai.org/initiatives/ai-for-education/edtech-quality/benchmarks?benchmarkType=multilingual_pedagogy&benchmark=EN&modelMode=default&price=10&dataset=&models=%5B%5D):
 the pedagogy benchmark translated into other languages, run on many LLMs, and published on the
@@ -301,6 +307,53 @@ question set than English).
 > a few-shot example and a test question, and set `"CDPK_send"` to `[0, 1, 2]`. Then prepare English
 > SEND first (`--dataset send --language english --file pedagogy_benchmark_send`): it is the
 > reference the other languages are checked against.
+
+### Human-reviewed Core300 exports from the review platform
+
+Use `prepare_cdpk_core300_reviewed.py` instead of the full-benchmark preparation script when the
+review platform exports separate Core300 `dev` and `test` CSVs. The script requires all 21 dev
+items and all 300 test items to be `human_verified` with `2/2` reviews. It checks their IDs,
+English source text, answer keys and machine-translation questions against the frozen input
+packages before writing anything.
+
+Run a dry run first:
+
+```bash
+uv run python scripts/prepare_cdpk_core300_reviewed.py \
+  --test-export /path/to/<language>-test.csv \
+  --dev-export /path/to/<language>-dev.csv \
+  --canonical-english /path/to/cdpk_core300_v1_english.csv \
+  --machine-translation /path/to/cdpk_core300_v1_<language>.csv \
+  --language-code <public-language-code> \
+  --platform-language-code <platform-language-code> \
+  --language-name "<language name>" \
+  --language-key <language_prompts.py-key> \
+  --slug <evaluation-slug> \
+  --translation-model gemini-3.1-pro \
+  --dry-run
+```
+
+Run the same command without `--dry-run` after every check passes. It creates synchronized outputs:
+
+- canonical reviewed `dev.csv`, `test.csv` and provenance under
+  `data/final/core300-human-reviewed-v1/<language-code>/`;
+- category files and question YAMLs for the benchmark runner;
+- public CSVs and a multi-config dataset card under
+  `build/huggingface/core300-human-reviewed-v1/`.
+
+The public files exclude reviewer identities, comments and adjudication fields. Upload the
+contents of the generated Hugging Face folder, not the raw platform exports. The `build/` tree is
+ignored because it is reproducible. Keep the raw exports in an access-controlled versioned store
+so the hashes in the internal `data/final/.../provenance.json` files can be reproduced.
+
+Before publication or evaluation, validate every language declared by the release manifest:
+
+```bash
+uv run python scripts/validate_core300_release.py
+```
+
+This enforces 21 dev and 300 test items, unique/non-overlapping IDs, complete question and answer
+text, and identical ID order, answer keys and benchmark metadata across languages.
 
 ---
 

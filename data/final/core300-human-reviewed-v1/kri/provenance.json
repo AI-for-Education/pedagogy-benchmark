@@ -1,0 +1,33 @@
+{
+  "benchmark_id": "CDPK_CORE_300",
+  "benchmark_version": "core300-human-reviewed-v1",
+  "language_code": "kri",
+  "platform_language_code": "KRI",
+  "language_name": "Krio",
+  "language_key": "krio_core300_reviewed_v1_ep",
+  "evaluation_slug": "Krio_Core300_HumanReviewed_v1_ep",
+  "translation_model": "gemini-3.1-pro",
+  "splits": {
+    "dev": 21,
+    "test": 300
+  },
+  "inputs": {
+    "dev_export": {
+      "filename": "CDPK_CORE_300-core-300-v1-kri-gemini-3.1-pro-dev-2.csv",
+      "sha256": "0c020da02604c340bab97eece8898096d23636068254a40f17248a14f61f0e24"
+    },
+    "test_export": {
+      "filename": "CDPK_CORE_300-core-300-v1-kri-gemini-3.1-pro-test.csv",
+      "sha256": "1152792adbb5ea7863593d97d8225d4a027bd7fab0322cc35b67dcd6752450ec"
+    },
+    "canonical_english": {
+      "filename": "cdpk_core300_v1_english.csv",
+      "sha256": "498d011b72c771d5e8185553be1c104654ac256f0a31fd1f87604eabbf8ad1f5"
+    },
+    "machine_translation": {
+      "filename": "cdpk_core300_v1_kri.csv",
+      "sha256": "db752d99319b0dc150fc715bb28115dd5b593aff3bfcc34db5ed42949c3f5467"
+    }
+  },
+  "review_status": "human_verified_2_of_2"
+}

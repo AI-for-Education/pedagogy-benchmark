@@ -22,7 +22,7 @@ qwen3.6-35b-a3b: Qwen3.6 35B A3B
 gpt-5.4-mini-2026-03-17-medium: GPT-5.4 Mini (Medium)
 gpt-5.4-nano-2026-03-17-medium: GPT-5.4 Nano (Medium)
 # Winter 2025-26 (11/2025-02/2026)
-gemini-3.1-pro-preview: Gemini-3.1 Pro
+gemini-3.1-pro: Gemini-3.1 Pro
 gpt-5.2-2025-12-11-medium: GPT-5.2 (Medium)
 claude-sonnet-4-6: Claude Sonnet 4.6
 #qwen3.5-27b: Qwen3.5 27B

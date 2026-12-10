@@ -1,0 +1,5 @@
+# Non-Gemini slice of translation_experiment_mo_old_panel.yaml.
+# Used to avoid Gemini rate-limit contention while preserving identical model IDs.
+gpt-5.2-2025-12-11-medium: GPT-5.2 (Medium)
+gemma-3-27b: Gemma-3 27B
+gemma-3-4b-it: Gemma-3 4B

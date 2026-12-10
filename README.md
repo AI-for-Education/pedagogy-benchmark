@@ -1,16 +1,20 @@
-# Multilingual Pedagogy Benchmark (branch `multilingual_base`)
+# Multilingual Pedagogy Benchmark — Core300 V2
 
-This branch is used to **run and maintain the
-[Fab AI Multilingual Pedagogy Benchmark](https://www.fab-ai.org/initiatives/ai-for-education/edtech-quality/benchmarks?benchmarkType=multilingual_pedagogy&benchmark=EN&modelMode=default&price=10&dataset=&models=%5B%5D)**:
-the pedagogy benchmark translated into other languages (Arabic, Dari, Hausa, Kiswahili, Luganda,
-Nyankore, Pashto, Yoruba, ...), run on many LLMs, and published on the fab-ai.org leaderboard.
+This branch develops the versioned multilingual CDPK Core300 pipeline. V2 uses 300 scored items
+and 21 fixed few-shot examples, supports both human-reviewed and machine-translated language
+releases, and is being migrated to the shared Fab Bench runner before new model evaluations.
 
-## 👉 Start here: [`scripts/README.md`](scripts/README.md)
+The previous Gemini 2.5 Full899 leaderboard is V1 and is archived. Its translations and scores
+must not be mixed with V2 results. See [`docs/benchmark-versions.md`](docs/benchmark-versions.md).
 
-It explains the whole process step by step, with the commands to run: adding a language,
-translating the benchmark (CDPK and SEND), preparing the
-dataset, running the models, checking the runs, building the results tables and publishing the
-scores to the leaderboard.
+## Start here
+
+- [`docs/repository-layout.md`](docs/repository-layout.md): canonical, generated, archived and
+  local-only files.
+- [`configs/releases/core300-human-reviewed-v1.yaml`](configs/releases/core300-human-reviewed-v1.yaml):
+  active human-reviewed release manifest.
+- [`scripts/README.md`](scripts/README.md): translation and dataset-preparation reference.
+- [`archive/README.md`](archive/README.md): retired V1 and translation-experiment boundary.
 
 ## Setup
 
@@ -19,10 +23,10 @@ Requires Python ≥ 3.13 and [uv](https://docs.astral.sh/uv/).
 ```bash
 git clone https://github.com/AI-for-Education/pedagogy-benchmark
 cd pedagogy-benchmark
-git switch multilingual_base
+git switch multilingual-core300-v2
 git submodule update --init   # fab-benchmarks-configs: model list, metadata and providers
 uv sync                       # installs the versions pinned in uv.lock
-uv run dvc pull               # datasets and cached model responses (DVC, Azure remote)
+uv run dvc pull               # datasets referenced by this revision
 ```
 
 `fabdata-llm` (the library that calls the models) comes from its `dev` branch, at the commit pinned
@@ -36,45 +40,50 @@ Copy [`.env.example`](.env.example) to `.env` (same folder) and fill in the keys
 use; leave the others empty. `.env` is ignored by git, never commit real keys.
 
 
+Validate the active human-reviewed release after pulling its DVC files:
+
+```bash
+uv run python scripts/validate_core300_release.py
+uv run pytest -q
+```
+
 ## Repository layout
 
 ```
-├── configs/models/          # lists of models to run (model id: display name)
-├── configs/questions/       # one question config per language and category (written by step 3)
+├── archive/                 # documentation for retired versions/experiments
+├── build/                   # reproducible local builds; ignored
+├── configs/releases/        # active immutable release manifests
+├── configs/models/          # model panels and historical experiment panels
+├── docs/                    # version and repository-boundary documentation
 ├── data/
-│   ├── pedagogy_benchmark_full_datasets/  # English source + translated datasets (DVC)
-│   ├── <Language>[_ep]/                   # per-category test/dev splits (DVC)
-│   ├── translation_log.json               # source version and model of every translation
-│   ├── cache/, cache_local/               # cached model responses (shared via DVC / local only)
-│   ├── results/                           # benchmark results and multilingual tables
-│   └── web/                               # leaderboard JSON files
+│   ├── final/                 # canonical versioned release data (DVC) + provenance (Git)
+│   ├── translation_log.json  # historical and current machine-translation provenance
+│   ├── cache/                # archived/shared legacy response cache (DVC)
+│   └── results/              # generated local results; ignored
 ├── fab-benchmarks-configs/  # submodule: custom_models.yaml, models.csv, providers.csv
-├── scripts/                 # pipeline scripts, see scripts/README.md
-└── src/cdpk/                # benchmark code (prompts per language, runner, answer parsing)
+├── scripts/                 # preparation, validation and legacy analysis tools
+├── src/cdpk/                # prompts, answer parsing and current benchmark code
+└── tests/                   # release and preparation integrity tests
 ```
 
-## Languages
+## Active language releases
 
-All languages are CDPK only. The leaderboard uses the `_ep` (English Prompt) variant, see
-[`scripts/README.md`](scripts/README.md#step-1-register-the-language).
+`core300-human-reviewed-v1` currently contains Krio (`kri`) and Tanzanian Kiswahili (`swa-tz`).
+Additional reviewed languages are added through the same validated release manifest. A separate
+machine-translated V2 release will be created only after its translation model and immutable
+version are selected.
 
-| Status | Folders (`data/<Slug>/`) |
-|---|---|
-| **On the leaderboard** (`LANG_IDS` in `scripts/format_data_web.py`) | `English`, `Arabic_ep`, `Swahili_ep`, `Hausa_ep`, `Pashto_ep`, `Yoruba_ep`, `Dari_ep`, `Luganda_ep`, `Nyankore_ep` |
-| Translated, prepared and run, **not on the leaderboard** | `French_ep`, `Twi_ep`, `Xhosa_ep`, `Northern_Sotho_ep` |
-| Translation-model experiment (same languages translated again with Gemini-4 Argon Low) | `Arabic_argon4low_ep`, `Hausa_argon4low_ep`, `Luganda_argon4low_ep` |
-| 300-question core subset (`data/final_300_original_question_indices.csv`) | `French_Core300_ep` |
-| Native-prompt variants (instructions also translated) | `Hausa`, `Swahili`, `Yoruba`, `Luganda`, `Nyankore` |
-| Human-reviewed translation | `Luganda_ep_reviewed` |
-| Raw translation only, not cleaned or prepared | `swahili_tz` (in `data/translation_log.json`, no entry in `language_prompts.py`) |
-
-Which model translated each language is recorded in `data/translation_log.json`.
+English Core300 is the evaluation reference but is not published as a configuration of the
+human-reviewed translation dataset. All language files retain the English `question_id` values so
+they can be aligned with that reference.
 
 ## Other documentation
 
 | File | What |
 |---|---|
-| [`scripts/README.md`](scripts/README.md) | **the pipeline, step by step** |
+| [`scripts/README.md`](scripts/README.md) | translation and dataset preparation reference |
+| [`docs/benchmark-versions.md`](docs/benchmark-versions.md) | V1 archive and V2 contract |
+| [`docs/repository-layout.md`](docs/repository-layout.md) | storage and generation boundaries |
 | [`fab-benchmarks-configs/README.md`](fab-benchmarks-configs/README.md) | adding a new model: `custom_models.yaml`, `models.csv`, providers, deploying models, checking the leaderboard upload |
 | [`RERUN_FEATURE_PLAN.md`](RERUN_FEATURE_PLAN.md) | plan, not implemented: a `--rerun` option that retries only the failed API calls |
 | [`llm-hardware-tier-methodology.md`](llm-hardware-tier-methodology.md) | how models are mapped to hardware tiers in `create_multilingual_comparison_plots.py` |

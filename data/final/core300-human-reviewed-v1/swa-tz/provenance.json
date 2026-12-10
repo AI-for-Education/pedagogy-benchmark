@@ -1,0 +1,33 @@
+{
+  "benchmark_id": "CDPK_CORE_300",
+  "benchmark_version": "core300-human-reviewed-v1",
+  "language_code": "swa-tz",
+  "platform_language_code": "TZ_SWA",
+  "language_name": "Tanzanian Kiswahili",
+  "language_key": "swahili_tz_core300_reviewed_v1_ep",
+  "evaluation_slug": "Swahili_TZ_Core300_HumanReviewed_v1_ep",
+  "translation_model": "gemini-3.1-pro",
+  "splits": {
+    "dev": 21,
+    "test": 300
+  },
+  "inputs": {
+    "dev_export": {
+      "filename": "CDPK_CORE_300-core-300-v1-swa-tz-gemini-3.1-pro-preview-dev.csv",
+      "sha256": "b6498db7c521f695ef0878835ecfb51d16c3dce151efbccd3f7db775ef2a7442"
+    },
+    "test_export": {
+      "filename": "CDPK_CORE_300-core-300-v1-swa-tz-gemini-3.1-pro-preview-test.csv",
+      "sha256": "7bd60539d9be01916d05240d443b27432ecaaf24c906b6e8d7cf9a00b7547d29"
+    },
+    "canonical_english": {
+      "filename": "cdpk_core300_v1_english.csv",
+      "sha256": "7267f31bcee5d8a0348b1550681c23064bb54b833048ea21b0ab10ed530473d9"
+    },
+    "machine_translation": {
+      "filename": "cdpk_core300_v1_swa-tz.csv",
+      "sha256": "c00036ed1219cac65838d5fd0304fc659ce518822e1257f2e769f567c9bdc05c"
+    }
+  },
+  "review_status": "human_verified_2_of_2"
+}

@@ -210,3 +210,29 @@ __marimo__/
 data/Chile/**/*.csv
 data/results
 data/cache_local
+
+# Operating-system and local assistant metadata
+.DS_Store
+**/.DS_Store
+/.codex-team-deck-validation.json
+
+# Generated reports, decks, screenshots and local analysis exports. Some files
+# contain reviewer comments and must never be committed or published.
+/artifacts/
+
+# Rebuildable publication bundles. Canonical release data lives in data/final/.
+/build/
+/data/huggingface/
+
+# Rebuildable legacy-runner splits created while V2 moves to fab-bench. These
+# are local compatibility outputs, not canonical benchmark releases.
+/data/*Core300*_ep/
+/data/*_argon4low_ep/
+/data/Modern_Standard_Arabic_ep/
+
+# Translation-platform practice material is local staging, not evaluation data.
+/data/practice/
+
+# Generated question configs for local compatibility/translation experiments.
+/configs/questions/CDPK_*Core300*_ep_*.yaml
+/configs/questions/CDPK_*_argon4low_ep_*.yaml

@@ -1,0 +1,20 @@
+benchmark_id: CDPK_CORE_300
+benchmark_version: core300-human-reviewed-v1
+status: active
+scored_items: 300
+few_shot_items: 21
+few_shot_policy: three examples per category; never scored
+prompt_policy: English instructions with target-language examples and questions
+public_dataset: AI-for-Education/pedagogy-benchmark-core300-human-reviewed
+canonical_root: data/final/core300-human-reviewed-v1
+languages:
+  kri:
+    name: Krio
+    provenance: human-reviewed
+    dev: data/final/core300-human-reviewed-v1/kri/dev.csv
+    test: data/final/core300-human-reviewed-v1/kri/test.csv
+  swa-tz:
+    name: Tanzanian Kiswahili
+    provenance: human-reviewed
+    dev: data/final/core300-human-reviewed-v1/swa-tz/dev.csv
+    test: data/final/core300-human-reviewed-v1/swa-tz/test.csv

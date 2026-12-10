@@ -45,10 +45,14 @@ Options
                          translate/optimized modes only. Default false: if cells are missing
                          after the run, print the retranslate command. true: retranslate them
                          right away. A complete translation is saved as `_cleaned` either way.
+--question-ids-file CSV
+                         Optional CSV with a `question_id` column. Translate exactly those source
+                         rows in the listed order. The log records the selection filename,
+                         SHA-256 and row count rather than a machine-specific absolute path.
 
 Examples (PowerShell: end lines with a backtick, or write everything on one line):
     uv run python scripts/translate_benchmark.py --mode estimate_cost --dataset cdpk `
-        --language pashto --model gemini-3.1-pro-preview
+        --language pashto --model gemini-3.1-pro
     uv run python scripts/translate_benchmark.py --mode retranslate --dataset cdpk `
         --language swahili_tz --file pedagogy_benchmark_swahili_tz_cdpk.csv
 
@@ -79,6 +83,7 @@ Requires the API key of the model's provider, e.g. GEMINI_API_KEY for Gemini mod
 as an environment variable or in a .env file at the project root.
 """
 import argparse
+import hashlib
 import json
 import logging
 import sys
@@ -109,7 +114,7 @@ HF_REPO = "AI-for-Education/pedagogy-benchmark"
 HF_CONFIGS = {"cdpk": "cdpk_main", "send": "cdpk_send"}  # --dataset -> Hugging Face config
 HF_SPLIT = "train"
 
-DEFAULT_MODEL = 'gemini-3.1-pro-preview'  # Must match a key in custom_models.yaml
+DEFAULT_MODEL = 'gemini-3.1-pro'  # Must match a key in custom_models.yaml
 
 WORDS_PER_TOKEN = 0.75  # ~1.43 tokens/word; common English approximation
 COLUMNS_TO_TRANSLATE = ['question', 'answer_a', 'answer_b', 'answer_c', 'answer_d']
@@ -129,6 +134,14 @@ class RowTranslationResult(BaseModel):
     answer_b: str
     answer_c: str
     answer_d: str
+
+
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _build_translation_prompt(
@@ -409,11 +422,33 @@ def translate_dataframe_optimized(
     if not columns_to_translate:
         return df_translated
 
-    print(f"\nTranslating {len(df_translated)} rows to {target_language} using model '{model_name}' "
+    start_row = 0
+    if partial_path.exists():
+        partial = pd.read_csv(partial_path)
+        if list(partial.columns) != list(df.columns) or len(partial) != len(df):
+            raise ValueError(
+                f"Cannot resume from {partial_path.name}: its shape or columns do not match the source dataset."
+            )
+        # A checkpoint starts as an exact source copy and is translated in row order.
+        # At least one translated field changes in every completed row. Reuse the
+        # longest changed prefix and leave the remaining source rows untouched.
+        changed = (partial[columns_to_translate].fillna("").astype(str)
+                   != df[columns_to_translate].fillna("").astype(str)).any(axis=1)
+        unchanged_after_change = (~changed).to_numpy().nonzero()[0]
+        start_row = int(unchanged_after_change[0]) if len(unchanged_after_change) else len(df)
+        if changed.iloc[start_row:].any():
+            raise ValueError(
+                f"Cannot resume from {partial_path.name}: translated rows are not a contiguous prefix."
+            )
+        df_translated = partial
+        print(f"Resuming from {partial_path.name} at row {start_row}/{len(df)}.")
+
+    print(f"\nTranslating {len(df_translated) - start_row} remaining rows to {target_language} using model '{model_name}' "
           f"(optimized: 1 call/row across columns {columns_to_translate})...")
 
-    for i, (idx, row) in enumerate(tqdm(df_translated.iterrows(),
-                                        total=len(df_translated),
+    remaining = df.iloc[start_row:]
+    for i, (idx, row) in enumerate(tqdm(remaining.iterrows(),
+                                        total=len(remaining),
                                         desc=f"Rows -> {target_language}")):
         source_row = {c: row[c] for c in columns_to_translate}
         translated = translate_row(
@@ -511,7 +546,8 @@ def estimate_translation_cost(
 
 
 def run_translation(dataset: str, target_lang: str, optimized: bool, model_name: str, base: str,
-                    translator_slug: str | None = None) -> bool:
+                    translator_slug: str | None = None,
+                    question_ids_file: Path | None = None) -> bool:
     """Translate the whole dataset, save the raw file '<base>.csv' and log the run.
 
     Args:
@@ -537,6 +573,20 @@ def run_translation(dataset: str, target_lang: str, optimized: bool, model_name:
     if source_df.empty:
         print(f"Error: Loaded {dataset.upper()} dataset is empty.")
         return False
+    if question_ids_file is not None:
+        selection = pd.read_csv(question_ids_file, dtype={"question_id": str})
+        if "question_id" not in selection.columns:
+            raise ValueError(f"{question_ids_file} must contain a question_id column.")
+        requested_ids = selection["question_id"].astype(str).tolist()
+        if len(requested_ids) != len(set(requested_ids)):
+            raise ValueError(f"{question_ids_file} contains duplicate question_id values.")
+        source_df["question_id"] = source_df["question_id"].astype(str)
+        source_by_id = source_df.set_index("question_id", drop=False)
+        missing_ids = [question_id for question_id in requested_ids if question_id not in source_by_id.index]
+        if missing_ids:
+            raise ValueError(f"question_id values not found in source dataset: {missing_ids[:20]}")
+        source_df = source_by_id.loc[requested_ids].reset_index(drop=True)
+        print(f"Selected {len(source_df)} rows listed in {question_ids_file}.")
     print(f"Loaded {HF_CONFIGS[dataset]} (revision {revision}) with {source_df.shape[0]} rows "
           f"and {source_df.shape[1]} columns.")
 
@@ -561,7 +611,11 @@ def run_translation(dataset: str, target_lang: str, optimized: bool, model_name:
         "translator_slug": translator_slug,
         "dataset": dataset,
         "source": {"hf_repo": HF_REPO, "hf_config": HF_CONFIGS[dataset], "split": HF_SPLIT,
-                   "revision": revision},
+                   "revision": revision,
+                   **({"question_ids_file": question_ids_file.name,
+                       "question_ids_sha256": file_sha256(question_ids_file),
+                       "selected_rows": len(source_df)}
+                      if question_ids_file is not None else {})},
         "translation": {"model": model_name, "mode": "optimized" if optimized else "translate",
                         "date": date.today().isoformat()},
         "synthetic": False,
@@ -827,6 +881,9 @@ def _parse_cli_args():
     p.add_argument("--retranslate", choices=["true", "false"], default="false", type=str.lower,
                    help="translate/optimized modes: retranslate missing cells right after the run "
                         "(default false: only print the command).")
+    p.add_argument("--question-ids-file", type=Path,
+                   help="Optional CSV containing a question_id column. Translate only those rows, "
+                        "in the CSV's order (for example Core300 plus shared dev items).")
     return p.parse_args()
 
 
@@ -878,7 +935,8 @@ def main():
                      + "\n  ".join(str(p) for p in existing)
                      + "\nRename/move/delete them to translate again, or use "
                        "`--mode retranslate --file <name>` to fix missing cells.")
-        if not run_translation(dataset, target_language, args.mode == "optimized", model_name, base, translator_slug):
+        if not run_translation(dataset, target_language, args.mode == "optimized", model_name, base,
+                               translator_slug, args.question_ids_file):
             sys.exit(1)
         if args.retranslate == "true":
             _verify_and_retranslate(f"{base}.csv", dataset, target_language, model_name, translator_slug)

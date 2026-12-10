@@ -41,3 +41,6 @@ dev = [
     "pdfplumber>=0.11.7",
     "pypdf2>=3.0.1",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

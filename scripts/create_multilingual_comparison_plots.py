@@ -202,7 +202,7 @@ BUCKET_LINESTYLES = {
 #   Moonshot    -> kimi-k2.6
 #   Alibaba     -> qwen3.6-plus
 FOCUS_TOKEN_MODELS = [
-    "gemini-3.1-pro-preview",         # Google,    02/2026
+    "gemini-3.1-pro",                 # Google,    02/2026
     "gpt-5.5-2026-04-23-medium",      # OpenAI,    04/2026
     #"claude-opus-4-6",              # Anthropic, 04/2026
     "qwen3.6-35b-a3b",                # Alibaba,   04/2026

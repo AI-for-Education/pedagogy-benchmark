@@ -217,7 +217,7 @@
       "revision": "55133a11b8f3c05adc186c11d8e4e100219dd36d"
     },
     "translation": {
-      "model": "gemini-3.1-pro-preview",
+      "model": "gemini-3.1-pro",
       "mode": null,
       "date": "2026-10-20"
     },
@@ -225,7 +225,7 @@
       "pedagogy_benchmark_northern_sotho_cdpk.csv"
     ],
     "synthetic": true,
-    "note": "Backfilled on 2026-10-20: translated by a colleague with gemini-3.1-pro-preview (Gemini 3.1 Pro), outside translate_benchmark.py. Assumed: Hugging Face revision current on that day (unchanged since 2025-06-24). mode unknown; translation.date is the date the file was added.",
+    "note": "Backfilled on 2026-10-20: translated by a colleague with Gemini 3.1 Pro, outside translate_benchmark.py. Assumed: Hugging Face revision current on that day (unchanged since 2025-06-24). mode unknown; translation.date is the date the file was added.",
     "retranslations": [
       {
         "date": "2026-10-20",
@@ -330,7 +330,7 @@
       "revision": "55133a11b8f3c05adc186c11d8e4e100219dd36d"
     },
     "translation": {
-      "model": "gemini-3.1-pro-preview",
+      "model": "gemini-3.1-pro",
       "mode": null,
       "date": "2026-06-04"
     },
@@ -338,7 +338,7 @@
       "pedagogy_benchmark_swahili_tz_cdpk.csv"
     ],
     "synthetic": true,
-    "note": "Backfilled on 2026-10-09, not recorded at translation time. Assumed: translated from the Hugging Face revision current on that day (unchanged since 2025-06-24) with gemini-3.1-pro-preview (custom_models.yaml key; API model models/gemini-3.1-pro-preview), confirmed by the team on 2026-10-09. mode unknown; translation.date is the date of the raw file."
+    "note": "Backfilled on 2026-10-09, not recorded at translation time. Assumed: translated from the Hugging Face revision current on that day (unchanged since 2025-06-24) with Gemini 3.1 Pro, confirmed by the team on 2026-10-09. mode unknown; translation.date is the date of the raw file."
   },
   "pedagogy_benchmark_twi_cdpk": {
     "language": "twi",
@@ -376,7 +376,7 @@
       "revision": "55133a11b8f3c05adc186c11d8e4e100219dd36d"
     },
     "translation": {
-      "model": "gemini-3.1-pro-preview",
+      "model": "gemini-3.1-pro",
       "mode": null,
       "date": "2026-10-20"
     },
@@ -384,7 +384,7 @@
       "pedagogy_benchmark_xhosa_cdpk.csv"
     ],
     "synthetic": true,
-    "note": "Backfilled on 2026-10-20: translated by a colleague with gemini-3.1-pro-preview (Gemini 3.1 Pro), outside translate_benchmark.py. Assumed: Hugging Face revision current on that day (unchanged since 2025-06-24). mode unknown; translation.date is the date the file was added.",
+    "note": "Backfilled on 2026-10-20: translated by a colleague with Gemini 3.1 Pro, outside translate_benchmark.py. Assumed: Hugging Face revision current on that day (unchanged since 2025-06-24). mode unknown; translation.date is the date the file was added.",
     "retranslations": [
       {
         "date": "2026-10-20",
@@ -416,5 +416,146 @@
     ],
     "synthetic": true,
     "note": "Backfilled on 2026-10-09, not recorded at translation time. Assumed: translated from the Hugging Face revision current on that day (unchanged since 2025-06-24) with gemini-2.5-flash-preview-09-2025 (custom_models.yaml key; API model models/gemini-2.5-flash). mode unknown; translation.date is the date of the raw file."
+  },
+  "pedagogy_benchmark_nyankore_argon4low_cdpk": {
+    "language": "nyankore",
+    "translator_slug": "argon4low",
+    "dataset": "cdpk",
+    "source": {
+      "hf_repo": "AI-for-Education/pedagogy-benchmark",
+      "hf_config": "cdpk_main",
+      "split": "train",
+      "revision": "55133a11b8f3c05adc186c11d8e4e100219dd36d"
+    },
+    "translation": {
+      "model": "gemini-4-argon-low",
+      "mode": "optimized",
+      "date": "2026-12-01"
+    },
+    "synthetic": false,
+    "retranslations": [
+      {
+        "date": "2026-12-01",
+        "model": "gemini-4-argon-low",
+        "input_file": "pedagogy_benchmark_nyankore_argon4low_cdpk.csv",
+        "cells_missing_before": 5,
+        "cells_missing_after": 0,
+        "output_file": "pedagogy_benchmark_nyankore_argon4low_cdpk_cleaned.csv"
+      }
+    ]
+  },
+  "pedagogy_benchmark_swahili_argon4low_cdpk": {
+    "language": "swahili",
+    "translator_slug": "argon4low",
+    "dataset": "cdpk",
+    "source": {
+      "hf_repo": "AI-for-Education/pedagogy-benchmark",
+      "hf_config": "cdpk_main",
+      "split": "train",
+      "revision": "55133a11b8f3c05adc186c11d8e4e100219dd36d"
+    },
+    "translation": {
+      "model": "gemini-4-argon-low",
+      "mode": "optimized",
+      "date": "2026-12-01"
+    },
+    "synthetic": false,
+    "retranslations": [
+      {
+        "date": "2026-12-01",
+        "model": null,
+        "input_file": "pedagogy_benchmark_swahili_argon4low_cdpk.csv",
+        "cells_missing_before": 0,
+        "cells_missing_after": 0,
+        "output_file": "pedagogy_benchmark_swahili_argon4low_cdpk_cleaned.csv"
+      }
+    ]
+  },
+  "pedagogy_benchmark_yoruba_argon4low_cdpk": {
+    "language": "yoruba",
+    "translator_slug": "argon4low",
+    "dataset": "cdpk",
+    "source": {
+      "hf_repo": "AI-for-Education/pedagogy-benchmark",
+      "hf_config": "cdpk_main",
+      "split": "train",
+      "revision": "55133a11b8f3c05adc186c11d8e4e100219dd36d"
+    },
+    "translation": {
+      "model": "gemini-4-argon-low",
+      "mode": "optimized",
+      "date": "2026-12-01"
+    },
+    "synthetic": false,
+    "retranslations": [
+      {
+        "date": "2026-12-01",
+        "model": null,
+        "input_file": "pedagogy_benchmark_yoruba_argon4low_cdpk.csv",
+        "cells_missing_before": 0,
+        "cells_missing_after": 0,
+        "output_file": "pedagogy_benchmark_yoruba_argon4low_cdpk_cleaned.csv"
+      }
+    ]
+  },
+  "pedagogy_benchmark_yoruba_gemini31pro_cdpk": {
+    "language": "yoruba",
+    "translator_slug": "gemini31pro",
+    "dataset": "cdpk",
+    "source": {
+      "hf_repo": "AI-for-Education/pedagogy-benchmark",
+      "hf_config": "cdpk_main",
+      "split": "train",
+      "revision": "55133a11b8f3c05adc186c11d8e4e100219dd36d",
+      "question_ids_file": "cdpk_core_300_english.csv",
+      "selection_id": "core300-v1-plus-dev21",
+      "selected_rows": 321
+    },
+    "translation": {
+      "model": "gemini-3.1-pro",
+      "mode": "optimized",
+      "date": "2026-12-05"
+    },
+    "synthetic": false,
+    "retranslations": [
+      {
+        "date": "2026-12-05",
+        "model": null,
+        "input_file": "pedagogy_benchmark_yoruba_gemini31pro_cdpk.csv",
+        "cells_missing_before": 0,
+        "cells_missing_after": 0,
+        "output_file": "pedagogy_benchmark_yoruba_gemini31pro_cdpk_cleaned.csv"
+      }
+    ]
+  },
+  "pedagogy_benchmark_yoruba_gemini31propractice_cdpk": {
+    "language": "yoruba",
+    "translator_slug": "gemini31propractice",
+    "dataset": "cdpk",
+    "source": {
+      "hf_repo": "AI-for-Education/pedagogy-benchmark",
+      "hf_config": "cdpk_main",
+      "split": "train",
+      "revision": "55133a11b8f3c05adc186c11d8e4e100219dd36d",
+      "question_ids_file": "cdpk_practice_v1_source_ids.csv",
+      "selection_id": "CDPK_PRACTICE_V1",
+      "selected_rows": 7
+    },
+    "translation": {
+      "model": "gemini-3.1-pro",
+      "mode": "optimized",
+      "date": "2026-12-05"
+    },
+    "synthetic": false,
+    "retranslations": [
+      {
+        "date": "2026-12-05",
+        "model": null,
+        "input_file": "pedagogy_benchmark_yoruba_gemini31propractice_cdpk.csv",
+        "cells_missing_before": 0,
+        "cells_missing_after": 0,
+        "output_file": "pedagogy_benchmark_yoruba_gemini31propractice_cdpk_cleaned.csv"
+      }
+    ]
   }
 }
