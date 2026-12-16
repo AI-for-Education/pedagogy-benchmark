@@ -41,3 +41,8 @@ def test_resolve_gemini_model_uses_registry_alias_and_pricing(
     assert resolved.thinking_level == "low"
     assert resolved.input_price_usd_per_mtok == 4.0
     assert resolved.output_price_usd_per_mtok == 20.0
+    assert set(resolved.registry_sha256) == {
+        "models.csv",
+        "providers.csv",
+        "custom_models.yaml",
+    }

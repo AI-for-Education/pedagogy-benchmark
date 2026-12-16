@@ -159,6 +159,10 @@ def main() -> None:
                 "language": args.language,
                 "language_code": args.language_code,
                 "models": args.models,
+                "registry_sha256": {
+                    alias: resolve_gemini_model(alias).registry_sha256
+                    for alias in args.models
+                },
                 "items_per_category": args.per_category,
                 "item_count_per_model": len(selected),
                 "results": str(results_path),

@@ -255,6 +255,7 @@ def write_manifest(
     output_ref: str | None = None,
     api_model: str | None = None,
     thinking_level: str | None = None,
+    registry_sha256: dict[str, str] | None = None,
 ) -> Path:
     output_sha256 = sha256_file(output)
     slug = output.stem.removeprefix("pedagogy_benchmark_").split("_cdpk", 1)[0]
@@ -271,6 +272,7 @@ def write_manifest(
         "model": model,
         "api_model": api_model or model,
         "thinking_level": thinking_level,
+        "registry_sha256": registry_sha256,
         "prompt_version": PROMPT_VERSION,
         "translation_mode": mode,
         "temperature": 0,
@@ -611,6 +613,7 @@ def main() -> None:
                 args.max_output_tokens,
                 checkpoint=checkpoint,
                 thinking_level=resolved_model.thinking_level,
+                registry_sha256=resolved_model.registry_sha256,
             )
             remote_manifest = (
                 join_gcs(output_ref, manifest_path_for(output).name)
