@@ -12,7 +12,7 @@ from matplotlib.colors import get_named_colors_mapping
 
 from pathlib import Path
 from dotenv import load_dotenv
-from fdllm.sysutils import register_models
+from cdpk.shared_configs import register_custom_models, shared_config_path
 
 from cdpk.benchmark_run import run_benchmark
 from cdpk.benchmark_utils import fulldf_accuracy_by_category
@@ -33,10 +33,7 @@ ROOT = HERE
 dotenv_path = ROOT / ".env"
 load_dotenv(dotenv_path, override=True)
 
-try:
-    register_models(Path.home() / ".fdllm" / "custom_models.yaml")
-except:
-    pass
+register_custom_models()  # custom_models.yaml from gs://fab-open-configs
 
 DATA_DIR = PROJECT_ROOT / "data"
 SEND_DATA_DIR = PROJECT_ROOT / "data" / "send_results"
@@ -99,7 +96,9 @@ accuracies_send.to_csv(SEND_DATA_DIR / "accuracies_send.csv", index=False)
 # %%
 acc_df = accuracies_send.copy()
 acc_df = acc_df.rename(columns={"Model": "model_id"})
-models_df = pd.read_csv(PROJECT_ROOT / "fab-benchmarks-configs" / "models.csv")
+models_df = pd.read_csv(shared_config_path("models.csv")).rename(
+    columns={"input_price_usd_per_mtok": "input_cost", "output_price_usd_per_mtok": "output_cost"}
+)
 
 res_df = acc_df.merge(
     models_df[

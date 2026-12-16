@@ -68,9 +68,10 @@ import pandas as pd
 import seaborn as sns
 import yaml
 
+from cdpk.shared_configs import shared_config_path
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "data" / "results"
-CONFIGS_DIR = ROOT / "fab-benchmarks-configs"
 FIGURES_DIR = RESULTS_DIR / "figures" / "web"
 
 DEFAULT_MODELS_YAML = ROOT / "configs" / "models" / "full_list_default_models_20260218.yaml"
@@ -227,14 +228,17 @@ def apply_clean_style(ax, title=None):
 
 
 def load_models_metadata() -> pd.DataFrame:
-    models = pd.read_csv(CONFIGS_DIR / "models.csv")
+    models = pd.read_csv(shared_config_path("models.csv"))
 
-    required_cols = {"model_id", "size", "size_active", "input_cost",
-                     "output_cost", "release_date", "display_name",
+    required_cols = {"model_id", "size", "size_active", "input_price_usd_per_mtok",
+                     "output_price_usd_per_mtok", "release_date", "display_name",
                      "provider", "open"}
     missing = required_cols - set(models.columns)
     if missing:
         sys.exit(f"[ERROR] models.csv missing required columns: {sorted(missing)}")
+    # USD per million tokens; the rest of this script calls them input_cost / output_cost
+    models = models.rename(columns={"input_price_usd_per_mtok": "input_cost",
+                                    "output_price_usd_per_mtok": "output_cost"})
 
     models["release_date"] = pd.to_datetime(
         models["release_date"], format="%m/%Y", errors="coerce"
@@ -320,8 +324,8 @@ def load_default_models() -> dict[str, str]:
 
 
 def load_provider_colors() -> dict[str, str]:
-    """Return {provider: color} from fab-benchmarks-configs/providers.csv."""
-    path = CONFIGS_DIR / "providers.csv"
+    """Return {provider: color} from the shared providers.csv (gs://fab-open-configs)."""
+    path = shared_config_path("providers.csv")
     df = pd.read_csv(path, usecols=["provider", "color"])
     df = df.dropna(subset=["provider", "color"])
     return dict(zip(df["provider"].astype(str), df["color"].astype(str)))

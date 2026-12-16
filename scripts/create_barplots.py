@@ -44,9 +44,10 @@ import matplotlib.lines as mlines
 import pandas as pd
 import seaborn as sns
 
+from cdpk.shared_configs import shared_config_path
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "data" / "results"
-CONFIGS_DIR = ROOT / "fab-benchmarks-configs"
 
 DEFAULT_COLOR = "#888888"
 
@@ -105,8 +106,8 @@ def provider_legend_handles(models, model_provider_map, provider_color_map):
 
 def load_configs():
     """Return (display_name_map, model_provider_map, provider_color_map)."""
-    models_df = pd.read_csv(CONFIGS_DIR / "models.csv")
-    providers_df = pd.read_csv(CONFIGS_DIR / "providers.csv")[["provider", "color"]]
+    models_df = pd.read_csv(shared_config_path("models.csv"))
+    providers_df = pd.read_csv(shared_config_path("providers.csv"))[["provider", "color"]]
 
     display_name_map = dict(zip(models_df["model_id"], models_df["display_name"]))
     model_provider_map = dict(zip(models_df["model_id"], models_df["provider"]))

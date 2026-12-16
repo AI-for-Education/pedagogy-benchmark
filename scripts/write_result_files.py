@@ -29,10 +29,9 @@ one shared package later. The differences: the benchmarks are languages, the tes
 CSVs use this repo's column names (question, answer_a..g, correct_answer, category,
 age_group), and subjects keep the dataset's category names ("General", not "Gen PK").
 
-First, models.csv and providers.csv are downloaded from the public bucket
-gs://fab-open-configs (the configs shared by every benchmark) to the repo root,
-overwriting the local copies only when they differ. The fab-benchmarks-configs
-submodule's models.csv is not used: it still has the old price column names.
+First, models.csv, providers.csv and custom_models.yaml are downloaded from the public
+bucket gs://fab-open-configs (the configs shared by every benchmark) to the repo root,
+overwriting the local copies only when they differ (src/cdpk/shared_configs.py).
 
 Steps, per language:
   1. metrics   the cached responses, data/cache/CDPK_<Language>_ep_<category>/
@@ -73,7 +72,6 @@ import argparse
 import hashlib
 import json
 import sys
-import urllib.request
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -87,6 +85,7 @@ from cdpk.benchmark_answers import clean_answers, clean_resps
 from cdpk.benchmark_constants import CACHE_GLOBAL_DIR
 from cdpk.benchmark_frontiers import build_frontier
 from cdpk.benchmark_run import load_from_config
+from cdpk.shared_configs import shared_config_path
 from cdpk.metrics import (
     build_metrics,
     canonical_subset,
@@ -97,12 +96,6 @@ from cdpk.metrics import (
 
 # The shared DVC cache only (never data/cache_local).
 CACHE_DIR = CACHE_GLOBAL_DIR
-MODELS_CSV = ROOT / "models.csv"
-
-# Configs shared by every benchmark, in a public bucket (anonymous reads over HTTPS).
-# Synced to the repo root, where they are gitignored.
-SHARED_CONFIG_URL = "https://storage.googleapis.com/fab-open-configs"
-SHARED_CONFIGS = ("models.csv", "providers.csv")
 CONFIG_FILE = ROOT / "leaderboard_config.json"
 
 # The one metric these benchmarks publish; its definition is in the leaderboard config.
@@ -159,19 +152,6 @@ BENCHMARKS = {
     )
     for slug, language in LANGUAGES.items()
 }
-
-
-def sync_shared_configs() -> None:
-    """Download SHARED_CONFIGS to the repo root, rewriting a file only if it differs."""
-    for name in SHARED_CONFIGS:
-        with urllib.request.urlopen(f"{SHARED_CONFIG_URL}/{name}", timeout=60) as response:
-            remote = response.read()
-        path = ROOT / name
-        if path.exists() and path.read_bytes() == remote:
-            print(f"{name}: up to date")
-            continue
-        print(f"{name}: {'updated' if path.exists() else 'downloaded'} from {SHARED_CONFIG_URL}/")
-        path.write_bytes(remote)
 
 
 def _show(path: Path) -> str:
@@ -494,15 +474,13 @@ def main(argv: Sequence[str] | None = None) -> None:
         choices=list(BENCHMARKS),
         help="only write this benchmark (repeatable; default: all)",
     )
-    parser.add_argument("--models-csv", type=Path, default=MODELS_CSV)
     parser.add_argument("--config", type=Path, default=CONFIG_FILE)
     parser.add_argument("--out-root", type=Path, default=ROOT / "results")
     args = parser.parse_args(argv)
-    sync_shared_configs()
     for slug in args.benchmark or list(BENCHMARKS):
         write_result_files(
             BENCHMARKS[slug],
-            models_csv=args.models_csv,
+            models_csv=shared_config_path("models.csv"),
             config_path=args.config,
             out_root=args.out_root,
         )

@@ -8,7 +8,7 @@ import os
 from matplotlib.colors import get_named_colors_mapping
 from pathlib import Path
 from dotenv import load_dotenv
-from fdllm.sysutils import register_models
+from cdpk.shared_configs import register_custom_models
 import numpy as np
 from azure.storage.blob import ContentSettings
 
@@ -29,7 +29,7 @@ from cdpk.benchmark_constants import (
 load_dotenv(override=True)
 
 
-register_models(ROOT / "fab-benchmarks-configs" / "custom_models.yaml")
+register_custom_models()  # custom_models.yaml from gs://fab-open-configs
 
 named_colors_mapping = get_named_colors_mapping()
 provider_color_mapping_hex = {

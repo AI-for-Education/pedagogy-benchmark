@@ -62,6 +62,7 @@ from fdllm.sysutils import register_models
 from cdpk.benchmark_run import run_benchmark
 from cdpk.benchmark_constants import ROOT
 from cdpk.benchmark_utils import fulldf_accuracy_by_category
+from cdpk.shared_configs import shared_config_path
 
 # Add parent directory to path to import cdpk module
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
@@ -145,12 +146,12 @@ def main(opt):
     bf_file = res_dir / f"{opt.benchmark}_results_bad_format_{opt.models_config}.csv"
     full_file = res_dir / f"{opt.benchmark}_results_full_{opt.models_config}.csv"
 
-    # Attach model metadata from fab-benchmarks-configs/models.csv to accuracy CSV
+    # Attach model metadata from the shared models.csv (gs://fab-open-configs) to accuracy CSV
     metadata_cols = [
         "provider", "open", "release_date", "size",
-        "input_cost", "output_cost", "display_name",
+        "input_price_usd_per_mtok", "output_price_usd_per_mtok", "display_name",
     ]
-    models_metadata_file = ROOT / "fab-benchmarks-configs" / "models.csv"
+    models_metadata_file = shared_config_path("models.csv")
     models_metadata = pd.read_csv(models_metadata_file).set_index("model_id")
     accuracies_df = accuracies_df.join(models_metadata[metadata_cols], how="left")
 
@@ -182,9 +183,9 @@ if __name__ == "__main__":
     parser.add_argument("--custom-models-file", required=False, type=str, default=None)
     opt = parser.parse_args()
 
-    ### register custom models
+    ### register custom models (default: custom_models.yaml from gs://fab-open-configs)
     if opt.custom_models_file is None:
-        custom_models_file = ROOT / "fab-benchmarks-configs" / "custom_models.yaml"
+        custom_models_file = shared_config_path("custom_models.yaml")
     else:
         custom_models_file = Path(opt.custom_models_file)
     if not custom_models_file.exists():

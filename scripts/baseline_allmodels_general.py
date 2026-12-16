@@ -2,7 +2,7 @@
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fdllm.sysutils import register_models, list_models
+from fdllm.sysutils import list_models
 
 ## fixing path issue 
 import sys
@@ -10,20 +10,14 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'src')))
 ####
 from cdpk.benchmark_run import run_benchmark
+from cdpk.shared_configs import register_custom_models
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 dotenv_path = ROOT / ".env"
 load_dotenv(dotenv_path, override=True)
 
-project_models = ROOT / "fab-benchmarks-configs" / "custom_models.yaml"
-home_models = Path.home() / ".fdllm" / "custom_models.yaml"
-# load a project custom_models if it exists
-# otherwise fall back to home directory (on maximes computer)
-if project_models.exists():
-    register_models(project_models)
-elif home_models.exists():
-    register_models(home_models)
+register_custom_models()  # custom_models.yaml from gs://fab-open-configs
 
     
 # %%

@@ -11,6 +11,7 @@ from fdllm.sysutils import register_models
 from cdpk.benchmark_run import run_benchmark
 from cdpk.benchmark_constants import ROOT
 from cdpk.benchmark_utils import fulldf_accuracy_by_category
+from cdpk.shared_configs import shared_config_path
 
 # %%
 # import data
@@ -21,8 +22,8 @@ cdpk_dataset_reviewed = pd.read_csv(f"./../data/pedagogy_benchmark_full_datasets
 print(f"CDPK reviewed dataset shape: {cdpk_dataset_reviewed.shape}")
 cdpk_dataset_reviewed.head()
 
-models_csv = pd.read_csv(ROOT / "fab-benchmarks-configs" / "models.csv")
-providers_csv = pd.read_csv(ROOT / "fab-benchmarks-configs" / "providers.csv")
+models_csv = pd.read_csv(shared_config_path("models.csv"))
+providers_csv = pd.read_csv(shared_config_path("providers.csv"))
 
 # open fs examples dictionary
 with open("./../data/few_shot_examples_idx_dict.json", "r") as f:
@@ -416,7 +417,7 @@ accuracy_overall_merged = pd.concat(
 ).reset_index()
 
 # add display name
-models_csv = pd.read_csv(ROOT / "fab-benchmarks-configs" / "models.csv")
+models_csv = pd.read_csv(shared_config_path("models.csv"))
 accuracy_overall_merged['display_name'] = accuracy_overall_merged['Model'].apply(
     lambda x: models_csv[models_csv['model_id'] == x]['display_name'].values[0]
     if len(models_csv[models_csv['model_id'] == x]['display_name'].values) == 1

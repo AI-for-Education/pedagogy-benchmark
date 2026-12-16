@@ -12,7 +12,9 @@ from PIL import Image
 import io
 from dotenv import load_dotenv
 from fdllm import get_caller
-from fdllm.sysutils import register_models, list_models
+from fdllm.sysutils import list_models
+
+from cdpk.shared_configs import register_custom_models
 from fdllm.llmtypes import LLMMessage, LLMImage
 from fdllm.chat import ChatController
 from fdllm.extensions import general_query
@@ -29,10 +31,7 @@ from openai import OpenAI
 from pydantic import BaseModel, Field
 from typing import List, Dict, Literal, Optional
 
-try:
-    register_models(Path.home() / ".fdllm" / "custom_models.yaml")
-except:
-    pass
+register_custom_models()  # custom_models.yaml from gs://fab-open-configs
 
 homepath = Path.home()
 

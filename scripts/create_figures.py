@@ -12,17 +12,18 @@ import matplotlib.patches as mpatches
 import matplotlib.ticker as mtick
 from matplotlib.colors import Normalize
 
+from cdpk.shared_configs import shared_config_path
+
 ROOT = Path(__file__).resolve().parents[1]
 
 RESULTS_DIR = ROOT / "data" / "results"
-FAB_CONFIGS_DIR = ROOT / "fab-benchmarks-configs"
 
 CATEGORY_TO_PLOT = "Overall"  # options: "Science", "Literacy", "Creative arts", "Maths", "Social studies", "Technology", "General", "Overall"
 
 # %%
 # import useful files
-models_csv = pd.read_csv(FAB_CONFIGS_DIR / "models.csv")
-providers_csv = pd.read_csv(FAB_CONFIGS_DIR / "providers.csv")
+models_csv = pd.read_csv(shared_config_path("models.csv"))
+providers_csv = pd.read_csv(shared_config_path("providers.csv"))
 
 # %%
 ################################

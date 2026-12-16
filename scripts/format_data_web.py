@@ -9,8 +9,8 @@ Make sure to run scripts/create_results.py first to generate the benchmark CSV
 (data/results/cdpk_multilingual_model_performance.csv).
 
 Inputs:
-  fab-benchmarks-configs/models.csv    – model metadata (price, size, open, urls…)
-  fab-benchmarks-configs/providers.csv – provider colors + SVG logos
+  models.csv    – model metadata (price, size, open, urls…), from gs://fab-open-configs
+  providers.csv – provider colors + SVG logos, from gs://fab-open-configs
   data/results/cdpk_multilingual_model_performance.csv – benchmark accuracy data
 
 Outputs (data/web/, where <env> is dev/beta/prod — see --upload):
@@ -44,9 +44,11 @@ from cloudpathlib import AzureBlobClient, CloudPath
 import numpy as np
 import pandas as pd
 
+from cdpk.shared_configs import shared_config_path
+
 ROOT     = Path(__file__).resolve().parent.parent
-MODELS_CSV    = ROOT / "fab-benchmarks-configs" / "models.csv"
-PROVIDERS_CSV = ROOT / "fab-benchmarks-configs" / "providers.csv"
+MODELS_CSV    = shared_config_path("models.csv")
+PROVIDERS_CSV = shared_config_path("providers.csv")
 BENCH_CSV     = ROOT / "data" / "results" / "cdpk_multilingual_model_performance.csv"
 OUT_DIR       = ROOT / "data" / "web"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -110,7 +112,8 @@ with open(PROVIDERS_CSV, newline="", encoding="utf-8") as f:
 
 # ── 2. Read models.csv ────────────────────────────────────────────────────────
 # Columns: model_id, provider, open, url, release_date, size, size_active,
-#           input_cost, output_cost, display_name, is_reasoning, is_vision
+#           input_price_usd_per_mtok, output_price_usd_per_mtok, display_name,
+#           is_reasoning, is_vision
 def _float_or_none(s: str):
     s = s.strip()
     return float(s) if s else None
@@ -121,8 +124,8 @@ with open(MODELS_CSV, newline="", encoding="utf-8") as f:
     for i, row in enumerate(csv.DictReader(f)):
         mid = row["model_id"].strip()
         models_row_index[mid] = i        # positional ID, mirrors merge_datasets.py
-        inp  = _float_or_none(row.get("input_cost",  ""))
-        out  = _float_or_none(row.get("output_cost", ""))
+        inp  = _float_or_none(row.get("input_price_usd_per_mtok",  ""))
+        out  = _float_or_none(row.get("output_price_usd_per_mtok", ""))
         size = _float_or_none(row.get("size", ""))
         models_db[mid] = {
             "provider":     row["provider"].strip(),

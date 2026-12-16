@@ -2,13 +2,17 @@ from pathlib import Path
 
 import pandas as pd
 
+from .shared_configs import shared_config_path
+
 ROOT = Path(__file__).resolve().parents[2]
 
 CACHE_LOCAL_DIR = ROOT / "data" / "cache_local"
 CACHE_GLOBAL_DIR = ROOT / "data" / "cache"
 
-provider_df = pd.read_csv(ROOT / "fab-benchmarks-configs" / "providers.csv")
-models_df = pd.read_csv(ROOT / "fab-benchmarks-configs" / "models.csv")
+# Provider and model metadata: models.csv and providers.csv, synced from
+# gs://fab-open-configs to the repo root (see shared_configs.py)
+provider_df = pd.read_csv(shared_config_path("providers.csv"))
+models_df = pd.read_csv(shared_config_path("models.csv"))
 
 PROVIDER_MODEL_MAPPING = {}
 for _, row in models_df.iterrows():
@@ -27,15 +31,16 @@ PROVIDER_SVG_MAPPING = {
 }
 
 
+# model -> [input price, output price], USD per million tokens
 MODEL_COST_MAPPING = {}
 for _, row in models_df.iterrows():
     model = row["model_id"]
-    input_cost = row["input_cost"]
-    output_cost = row["output_cost"]
-    if pd.notnull(output_cost):
-        MODEL_COST_MAPPING[model] = [input_cost, output_cost]
-    elif pd.notnull(input_cost):
-        MODEL_COST_MAPPING[model] = [input_cost]
+    input_price = row["input_price_usd_per_mtok"]
+    output_price = row["output_price_usd_per_mtok"]
+    if pd.notnull(output_price):
+        MODEL_COST_MAPPING[model] = [input_price, output_price]
+    elif pd.notnull(input_price):
+        MODEL_COST_MAPPING[model] = [input_price]
     else:
         MODEL_COST_MAPPING[model] = None
 

@@ -20,10 +20,16 @@ Requires Python ≥ 3.13 and [uv](https://docs.astral.sh/uv/).
 git clone https://github.com/AI-for-Education/pedagogy-benchmark
 cd pedagogy-benchmark
 git switch multilingual_base
-git submodule update --init   # fab-benchmarks-configs: model list, metadata and providers
 uv sync                       # installs the versions pinned in uv.lock
 uv run dvc pull               # datasets and cached model responses (DVC, Azure remote)
 ```
+
+`custom_models.yaml`, `models.csv` and `providers.csv` are not in this repo: scripts download them
+from the public bucket `gs://fab-open-configs` to the repo root when they run
+([`src/cdpk/shared_configs.py`](src/cdpk/shared_configs.py)). They are maintained in the
+[fab-benchmarks-configs](https://github.com/Fab-Inc/fab-benchmarks-configs) repo and published to the
+bucket on each merge to its `main`. The local copies are gitignored and overwritten on each run, so
+never edit them; if the bucket can't be reached, the script fails instead of using a stale copy.
 
 `fabdata-llm` (the library that calls the models) comes from its `dev` branch, at the commit pinned
 in `uv.lock`, so `uv sync` gives everyone the same version. If you need a newer `fabdata-llm` (e.g. a
@@ -48,7 +54,6 @@ use; leave the others empty. `.env` is ignored by git, never commit real keys.
 │   ├── cache/, cache_local/               # cached model responses (shared via DVC / local only)
 │   ├── results/                           # benchmark results and multilingual tables
 │   └── web/                               # leaderboard JSON files
-├── fab-benchmarks-configs/  # submodule: custom_models.yaml, models.csv, providers.csv
 ├── leaderboard_config.json  # benchmarks (one per language) and metrics of the new results schema
 ├── results/                 # new-schema result files, CDPK-<code>/ (gitignored, uploaded to GCS)
 ├── scripts/                 # pipeline scripts, see scripts/README.md
@@ -85,7 +90,7 @@ Which model translated each language is recorded in `data/translation_log.json`.
 | File | What |
 |---|---|
 | [`scripts/README.md`](scripts/README.md) | **the pipeline, step by step** |
-| [`fab-benchmarks-configs/README.md`](fab-benchmarks-configs/README.md) | adding a new model: `custom_models.yaml`, `models.csv`, providers, deploying models, checking the leaderboard upload |
+| [fab-benchmarks-configs README](https://github.com/Fab-Inc/fab-benchmarks-configs#adding-a-new-model) | adding a new model: `custom_models.yaml`, `models.csv`, providers, deploying models, checking the leaderboard upload |
 | [`RERUN_FEATURE_PLAN.md`](RERUN_FEATURE_PLAN.md) | plan, not implemented: a `--rerun` option that retries only the failed API calls |
 | [`llm-hardware-tier-methodology.md`](llm-hardware-tier-methodology.md) | how models are mapped to hardware tiers in `create_multilingual_comparison_plots.py` |
 

@@ -36,7 +36,6 @@ name given by `language_prompts.py` (e.g. `Swahili_ep`).
 
 ```bash
 uv sync                      # install dependencies (Python >= 3.13), versions pinned in uv.lock
-git submodule update --init  # fab-benchmarks-configs: models.csv, providers.csv, custom_models.yaml
 uv run dvc pull              # translated datasets, splits and cached model responses
 
 # Only if you need a change pushed to fabdata-llm's dev branch after the commit pinned in uv.lock
@@ -47,30 +46,17 @@ uv sync --upgrade-package fabdata-llm
 Copy [`.env.example`](../.env.example) to `.env` at the repository root and fill in the API keys of
 the providers you will call (e.g. `GEMINI_API_KEY` for translation with Gemini, plus the keys of the
 benchmarked models, and `AZURE_STORAGE_KEY` only to upload to the leaderboard).
-Models are defined in `fab-benchmarks-configs/custom_models.yaml` and their metadata (provider,
-prices, size, display name) in `fab-benchmarks-configs/models.csv`.
+Models are defined in `custom_models.yaml` and their metadata (provider, prices, size, display name)
+in `models.csv`; provider colours and logos are in `providers.csv`. The three files are maintained in
+the [fab-benchmarks-configs](https://github.com/Fab-Inc/fab-benchmarks-configs#adding-a-new-model)
+repo, which publishes them to the public bucket `gs://fab-open-configs` on each merge to its `main`.
 
-> **Note: the `fab-benchmarks-configs` submodule is still required.** The runner (step 4) registers
-> the models from its `custom_models.yaml` and reads its `models.csv`; the results and leaderboard
-> scripts (steps 6-7) also read `models.csv` and `providers.csv`.
->
-> **Work in progress:** these 3 files (`custom_models.yaml`, `models.csv`, `providers.csv`) are now
-> also stored on GCS. In the future, the scripts may download them from GCS instead, and the
-> submodule would then no longer be used. Until that change is made, keep using the submodule and
-> **update it to its latest version before running models**, so that newly added models are
-> registered:
->
-> ```bash
-> # Update the submodule to the latest commit of fab-benchmarks-configs (new models, providers, prices)
-> git submodule update --remote --merge
->
-> # Then record the new submodule commit in this repo, so others run with the same model list
-> git add fab-benchmarks-configs
-> git commit -m "Update fab-benchmarks-configs"
-> ```
->
-> `git submodule update --init` alone (as above) only checks out the commit recorded in this repo,
-> which may not include the latest models.
+Scripts download the latest version from the bucket to the repo root each time they run
+([`src/cdpk/shared_configs.py`](../src/cdpk/shared_configs.py)), so a model merged in
+fab-benchmarks-configs can be run here straight away, with nothing to update. The local copies are
+gitignored and overwritten on each run, so never edit them. If the bucket can't be reached, the
+script fails instead of using a stale copy. Prices in `models.csv` are
+`input_price_usd_per_mtok` and `output_price_usd_per_mtok` (USD per million tokens).
 
 ### What is tracked by DVC, and how to get it
 
@@ -440,7 +426,7 @@ uv run python scripts/format_data_web.py --upload dev    # ...and upload to Azur
 ```
 
 Reads `data/results/cdpk_multilingual_model_performance.csv` (step 6) and
-`fab-benchmarks-configs/{models,providers}.csv`, and writes the leaderboard files (config, provider
+`models.csv` and `providers.csv` (from `gs://fab-open-configs`, see step 0), and writes the leaderboard files (config, provider
 metadata, scores, cost and size frontiers). **A new language must be added to `LANG_IDS`,
 `LANG_DISPLAY` and `LANG_FROM_CSV` at the top of the script**, otherwise its scores are ignored.
 Models missing from `models.csv` are dropped (listed as a warning). Uploading requires
@@ -498,10 +484,8 @@ uv run python scripts/upload_result_files.py
   filled; stderr, CI, n and tokens are empty placeholders for now.
 - **Frontiers:** price (3:1 blended price) and size (open-weight models only), for overall and
   for each subject and level. Each frontier has its `benchmark_subset` as an object (`{}` for
-  overall, `{"subject": "Maths"}`, ...). The script first
-  downloads `models.csv` and `providers.csv` from the public bucket `gs://fab-open-configs` to the
-  repo root (gitignored). The submodule's `models.csv` is not used, because it still has the old
-  price column names.
+  overall, `{"subject": "Maths"}`, ...). Prices and sizes come from the shared `models.csv`
+  (`gs://fab-open-configs`, see step 0).
 - **Upload:** each day's upload goes to its own `dt=` folder (today in UTC, or `--date
   YYYY-MM-DD`); uploading again on the same day overwrites that day's files, with a warning. The
   upload needs Google credentials: run `gcloud auth application-default login` with an account

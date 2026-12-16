@@ -9,6 +9,7 @@ from fdllm.sysutils import register_models
 from cdpk.benchmark_run import run_benchmark
 from cdpk.benchmark_constants import ROOT
 from cdpk.benchmark_utils import fulldf_accuracy_by_category
+from cdpk.shared_configs import shared_config_path
 
 load_dotenv(override=True)
 
@@ -106,9 +107,9 @@ if __name__ == "__main__":
     parser.add_argument("--custom-models-file", required=False, type=str, default=None)
     opt = parser.parse_args()
 
-    ### register custom models
+    ### register custom models (default: custom_models.yaml from gs://fab-open-configs)
     if opt.custom_models_file is None:
-        custom_models_file = ROOT / "custom_models.yaml"
+        custom_models_file = shared_config_path("custom_models.yaml")
     else:
         custom_models_file = Path(opt.custom_models_file)
     if not custom_models_file.exists():

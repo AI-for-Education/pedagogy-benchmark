@@ -15,7 +15,7 @@ Modes (--mode)
   (`RowTranslationResult`) that returns all 5 columns at once. ~5x fewer calls.
 - estimate_cost: dry-run that counts source words, converts to tokens via a
   configurable ratio, and prints projected $ cost for both per-cell and per-row
-  modes side-by-side using prices from `fab-benchmarks-configs/models.csv`.
+  modes side-by-side using prices from the shared `models.csv` (gs://fab-open-configs).
   Makes no API calls.
 - retranslate: re-verify an already-translated CSV given with `--file`. Missing
   (None/NaN or whitespace-only) cells are retranslated from the same Hugging Face
@@ -32,7 +32,7 @@ Options
 --language NAME          Target language, base name only (e.g. french, never french_ep:
                          '_ep' is only for prepare_cdpk_dataset_multilingual.py and the
                          benchmark runner). Used in the prompt and in the file names.
---model MODEL_ID         Registered model in fab-benchmarks-configs/custom_models.yaml
+--model MODEL_ID         Registered model in the shared custom_models.yaml
                          (default: DEFAULT_MODEL). Must be in models.csv for estimate_cost.
 --translator-slug SLUG   Optional short name of the translation model, added to the file names
                          only (lowercase letters and digits), e.g. `--language arabic
@@ -90,10 +90,11 @@ from datasets import load_dataset
 from dotenv import load_dotenv
 from fdllm import get_caller
 from fdllm.llmtypes import LLMMessage
-from fdllm.sysutils import register_models
 from huggingface_hub import HfApi
 from pydantic import BaseModel
 from tqdm import tqdm
+
+from cdpk.shared_configs import register_custom_models, shared_config_path
 
 # Silence the per-call "non-text parts in the response: ['thought_signature']"
 # warning emitted by google-genai for thinking models (e.g. Gemini 3 Pro) when
@@ -463,13 +464,13 @@ def estimate_translation_cost(
     row_input_tokens = content_tokens + row_calls * PER_ROW_PROMPT_TOKENS
     row_output_tokens = content_tokens
 
-    models_csv = ROOT / "fab-benchmarks-configs" / "models.csv"
+    models_csv = shared_config_path("models.csv")
     registry = pd.read_csv(models_csv).set_index("model_id")
     if model_name not in registry.index:
         sys.exit(f"ERROR: {model_name!r} not found in {models_csv}. "
                  "Cannot estimate cost without per-million-token prices.")
-    input_per_M = registry.loc[model_name, "input_cost"]
-    output_per_M = registry.loc[model_name, "output_cost"]
+    input_per_M = registry.loc[model_name, "input_price_usd_per_mtok"]
+    output_per_M = registry.loc[model_name, "output_price_usd_per_mtok"]
     if pd.isna(input_per_M) or pd.isna(output_per_M):
         sys.exit(f"ERROR: {model_name} has no input/output prices in models.csv.")
 
@@ -854,7 +855,7 @@ def main():
 
     # Loaded here rather than at import, so importing this file has no side effect
     load_dotenv(ROOT / ".env", override=True)
-    register_models(ROOT / "fab-benchmarks-configs" / "custom_models.yaml")
+    register_custom_models()
 
     if args.mode == "estimate_cost":
         estimate_translation_cost(dataset, target_language, model_name)

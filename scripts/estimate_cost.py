@@ -23,8 +23,9 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
+from cdpk.shared_configs import shared_config_path
+
 ROOT = Path(__file__).resolve().parent.parent
-MODELS_CSV = ROOT / "fab-benchmarks-configs" / "models.csv"
 
 # Fixed prompt template text (from language_prompts.py english config + benchmark_answers.py)
 DEFAULT_PROMPT_TEMPLATE = {
@@ -166,8 +167,8 @@ def estimate_costs(
             continue
 
         row = registry.loc[model_id]
-        input_cost_per_M = row.get("input_cost")   # $ per 1M tokens
-        output_cost_per_M = row.get("output_cost")  # $ per 1M tokens
+        input_cost_per_M = row.get("input_price_usd_per_mtok")   # $ per 1M tokens
+        output_cost_per_M = row.get("output_price_usd_per_mtok")  # $ per 1M tokens
         is_reasoning = row.get("is_reasoning", False)
 
         if pd.isna(input_cost_per_M) or pd.isna(output_cost_per_M):
@@ -320,8 +321,8 @@ def main():
     parser.add_argument(
         "--models-csv",
         type=str,
-        default=str(MODELS_CSV),
-        help=f"Path to the models registry CSV (default: {MODELS_CSV}).",
+        default=None,
+        help="Path to the models registry CSV (default: the shared models.csv from gs://fab-open-configs).",
     )
     parser.add_argument(
         "--output-csv",
@@ -360,7 +361,7 @@ def main():
     question_col = args.columns[0]
     choice_cols = args.columns[1:]
 
-    models_csv_path = Path(args.models_csv)
+    models_csv_path = Path(args.models_csv) if args.models_csv else shared_config_path("models.csv")
 
     results_df = estimate_costs(
         dataset_path=dataset_path,

@@ -17,14 +17,14 @@ from cdpk.benchmark_utils import create_subcsv_cdpk, process_csv_and_update_yaml
 homepath = Path.home()
 
 from dotenv import load_dotenv
-from fdllm.sysutils import register_models
+from cdpk.shared_configs import register_custom_models
 from cdpk.benchmark_run import run_benchmark
 from cdpk.benchmark_constants import ROOT
 
 load_dotenv(override=True)
 BENCHMARKS_DIR = Path(os.getenv("BENCHMARKS_DIR", "./"))
 
-register_models(ROOT / "fab-benchmarks-configs" / "custom_models.yaml")
+register_custom_models()  # custom_models.yaml from gs://fab-open-configs
 
 # %%
 #def create_subsample_dataset(df, N_samples, by_category=True):

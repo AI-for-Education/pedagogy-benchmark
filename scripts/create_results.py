@@ -36,7 +36,7 @@ R3  the full file has the category and correct_answer columns and a pred_ column
 R4  accuracy and bad_format recomputed from the per-question predictions match the summary files
 R5  final table: one row per (model, language, english_prompt, category), every model has all
     categories, accuracy and bad_format between 0 and 100
-Models missing from fab-benchmarks-configs/models.csv get provider "Unknown" (warning, not an error).
+Models missing from the shared models.csv (gs://fab-open-configs) get provider "Unknown" (warning, not an error).
 
 Output files are never half-written: each is written to a temporary file, then renamed.
 """
@@ -49,13 +49,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from cdpk.shared_configs import shared_config_path
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "data" / "results"
 MODELS_CONFIGS_DIR = ROOT / "configs" / "models"
 
 # Models list whose results are read (configs/models/<name>.yaml); --models-list-yaml overrides it
 MODELS_LIST_YAML = "full_list_default_models_20260218"
-MODELS_CSV = ROOT / "fab-benchmarks-configs" / "models.csv"
 SUMMARY_FILE = RESULTS_DIR / "cdpk_multilingual_model_performance.csv"
 DETAILED_FILE = RESULTS_DIR / "cdpk_multilingual_model_performance_detailed.csv"
 
@@ -269,11 +270,11 @@ def build_tables(folders, models_list, models_to_exclude):
         return pd.concat([df, english], ignore_index=True)
     summary_df, detailed_df = with_english_prompt_copy(summary_df), with_english_prompt_copy(detailed_df)
 
-    # Provider from models.csv
-    providers = pd.read_csv(MODELS_CSV).set_index("model_id")["provider"]
+    # Provider from the shared models.csv (gs://fab-open-configs)
+    providers = pd.read_csv(shared_config_path("models.csv")).set_index("model_id")["provider"]
     unknown = sorted(set(summary_df["model"]) - set(providers.index))
     if unknown:
-        warnings.warn(f"{len(unknown)} models not in {MODELS_CSV.name}, provider set to 'Unknown': {unknown}")
+        warnings.warn(f"{len(unknown)} models not in models.csv, provider set to 'Unknown': {unknown}")
     for df in (summary_df, detailed_df):
         df["provider"] = df["model"].map(providers).fillna("Unknown")
 
