@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -224,6 +225,7 @@ class TranslateCdpkGeminiTests(unittest.TestCase):
                 mode="row-with-field-fallback",
                 thinking_budget=128,
                 max_output_tokens=8192,
+                registry_sha256={"models.csv": "abc123"},
             )
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
@@ -232,6 +234,87 @@ class TranslateCdpkGeminiTests(unittest.TestCase):
             self.assertEqual(manifest["prompt_version"], translator.PROMPT_VERSION)
             self.assertEqual(manifest["source_sha256"], translator.sha256_file(source_path))
             self.assertEqual(manifest["output_sha256"], translator.sha256_file(output_path))
+            self.assertEqual(manifest["registry_sha256"], {"models.csv": "abc123"})
+
+    def test_main_passes_registry_hashes_to_manifest_not_translation_runner(self) -> None:
+        source = pd.DataFrame(
+            {
+                "question_id": range(321),
+                "split": ["dev"] * 21 + ["test"] * 300,
+                **{
+                    column: [f"{column} {index}" for index in range(321)]
+                    for column in translator.TRANSLATED_COLUMNS
+                },
+            }
+        )
+        resolved = SimpleNamespace(
+            alias="gemini-4-carbon-medium",
+            api_model="models/gemini-4-carbon",
+            thinking_level="medium",
+            input_price_usd_per_mtok=4.0,
+            output_price_usd_per_mtok=20.0,
+            registry_sha256={"models.csv": "abc123"},
+        )
+
+        def fake_run_language(
+            client,
+            source,
+            language,
+            model,
+            output_dir,
+            limit,
+            retries,
+            workers,
+            field_by_field,
+            auto_fallback,
+            output_slug,
+            thinking_budget,
+            max_output_tokens,
+            checkpoint=None,
+            thinking_level=None,
+        ):
+            return output_dir / "pedagogy_benchmark_hau_cdpk.csv"
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source_path = root / "source.csv"
+            output_dir = root / "outputs"
+            source.to_csv(source_path, index=False)
+            args = SimpleNamespace(
+                languages=["Hausa"],
+                model="gemini-4-carbon-medium",
+                input=str(source_path),
+                output_dir=str(output_dir),
+                output_slug="hau",
+                language_code="hau",
+                env_file=None,
+                limit=None,
+                retries=6,
+                workers=2,
+                thinking_budget=128,
+                max_output_tokens=8192,
+                timeout_seconds=180,
+                field_by_field=False,
+                no_auto_fallback=False,
+            )
+            with (
+                patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"}),
+                patch.object(translator, "parse_args", return_value=args),
+                patch.object(translator, "resolve_gemini_model", return_value=resolved),
+                patch.object(translator.genai, "Client", return_value=object()),
+                patch.object(translator, "run_language", side_effect=fake_run_language),
+                patch.object(
+                    translator,
+                    "write_manifest",
+                    return_value=output_dir / "pedagogy_benchmark_hau_cdpk.manifest.json",
+                ) as write_manifest,
+            ):
+                translator.main()
+
+            self.assertEqual(
+                write_manifest.call_args.kwargs["registry_sha256"],
+                resolved.registry_sha256,
+            )
 
 
 if __name__ == "__main__":

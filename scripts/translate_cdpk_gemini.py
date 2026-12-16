@@ -613,7 +613,6 @@ def main() -> None:
                 args.max_output_tokens,
                 checkpoint=checkpoint,
                 thinking_level=resolved_model.thinking_level,
-                registry_sha256=resolved_model.registry_sha256,
             )
             remote_manifest = (
                 join_gcs(output_ref, manifest_path_for(output).name)
@@ -636,6 +635,7 @@ def main() -> None:
                 mode="field-by-field" if args.field_by_field else "row-with-field-fallback",
                 thinking_budget=args.thinking_budget,
                 max_output_tokens=args.max_output_tokens,
+                registry_sha256=resolved_model.registry_sha256,
             )
             if remote_manifest:
                 upload_gcs(manifest_path, remote_manifest)
