@@ -224,6 +224,11 @@ data/cache_local
 /build/
 /data/huggingface/
 
+# Public shared model registry, refreshed from gs://fab-open-configs.
+/models.csv
+/providers.csv
+/custom_models.yaml
+
 # Rebuildable legacy-runner splits created while V2 moves to fab-bench. These
 # are local compatibility outputs, not canonical benchmark releases.
 /data/*Core300*_ep/

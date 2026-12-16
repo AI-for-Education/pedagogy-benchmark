@@ -28,6 +28,7 @@ from google.genai import types
 from pydantic import BaseModel
 
 from cdpk.gcs import download_gcs, join_gcs, upload_gcs
+from cdpk.translation_models import resolve_gemini_model
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,10 +68,16 @@ def generation_config(
     schema: type[BaseModel],
     thinking_budget: int,
     max_output_tokens: int | None,
+    thinking_level: str | None = None,
 ) -> types.GenerateContentConfig:
+    thinking_config = (
+        types.ThinkingConfig(thinking_level=thinking_level)
+        if thinking_level
+        else types.ThinkingConfig(thinking_budget=thinking_budget)
+    )
     config: dict[str, Any] = {
         "temperature": 0,
-        "thinking_config": types.ThinkingConfig(thinking_budget=thinking_budget),
+        "thinking_config": thinking_config,
         "response_mime_type": "application/json",
         "response_schema": schema,
     }
@@ -119,12 +126,13 @@ def translate_row(
     model: str,
     thinking_budget: int,
     max_output_tokens: int | None,
+    thinking_level: str | None = None,
 ) -> dict[str, str]:
     response = client.models.generate_content(
         model=model,
         contents=prompt_for(row, language),
         config=generation_config(
-            TranslatedItem, thinking_budget, max_output_tokens
+            TranslatedItem, thinking_budget, max_output_tokens, thinking_level
         ),
     )
     parsed = response.parsed
@@ -147,6 +155,7 @@ def translate_field(
     model: str,
     thinking_budget: int,
     max_output_tokens: int | None,
+    thinking_level: str | None = None,
 ) -> str:
     if column == "question":
         context = f"English question:\n{row[column]}"
@@ -165,7 +174,7 @@ def translate_field(
         model=model,
         contents=prompt,
         config=generation_config(
-            TranslatedField, thinking_budget, max_output_tokens
+            TranslatedField, thinking_budget, max_output_tokens, thinking_level
         ),
     )
     parsed = response.parsed
@@ -244,6 +253,8 @@ def write_manifest(
     max_output_tokens: int | None,
     source_ref: str | None = None,
     output_ref: str | None = None,
+    api_model: str | None = None,
+    thinking_level: str | None = None,
 ) -> Path:
     output_sha256 = sha256_file(output)
     slug = output.stem.removeprefix("pedagogy_benchmark_").split("_cdpk", 1)[0]
@@ -258,6 +269,8 @@ def write_manifest(
         "language": language,
         "language_code": language_code,
         "model": model,
+        "api_model": api_model or model,
+        "thinking_level": thinking_level,
         "prompt_version": PROMPT_VERSION,
         "translation_mode": mode,
         "temperature": 0,
@@ -321,6 +334,7 @@ def run_language(
     thinking_budget: int,
     max_output_tokens: int | None,
     checkpoint: Callable[[Path], None] | None = None,
+    thinking_level: str | None = None,
 ) -> Path:
     output = output_path_for(output_dir, language, limit, output_slug)
     selected = source.head(limit).copy() if limit is not None else source.copy()
@@ -351,6 +365,7 @@ def run_language(
                         model,
                         thinking_budget,
                         max_output_tokens,
+                        thinking_level,
                     )
                     break
                 except Exception as error:
@@ -382,6 +397,7 @@ def run_language(
                     model,
                     thinking_budget,
                     max_output_tokens,
+                    thinking_level,
                 )
                 return index, result
             except Exception as error:
@@ -550,6 +566,14 @@ def main() -> None:
         output_is_gcs = output_ref.startswith("gs://")
         output_dir = staging_dir / "outputs" if output_is_gcs else Path(output_ref).resolve()
         output_dir.mkdir(parents=True, exist_ok=True)
+        resolved_model = resolve_gemini_model(args.model)
+        print(
+            f"Registry model {resolved_model.alias} -> {resolved_model.api_model}; "
+            f"thinking={resolved_model.thinking_level or f'budget:{args.thinking_budget}'}; "
+            f"prices=${resolved_model.input_price_usd_per_mtok:g}/M input, "
+            f"${resolved_model.output_price_usd_per_mtok:g}/M output",
+            flush=True,
+        )
         client = genai.Client(
             api_key=api_key,
             http_options=types.HttpOptions(timeout=args.timeout_seconds * 1000),
@@ -575,7 +599,7 @@ def main() -> None:
                 client,
                 source,
                 language,
-                args.model,
+                resolved_model.api_model,
                 output_dir,
                 args.limit,
                 args.retries,
@@ -585,7 +609,8 @@ def main() -> None:
                 args.output_slug,
                 args.thinking_budget,
                 args.max_output_tokens,
-                checkpoint,
+                checkpoint=checkpoint,
+                thinking_level=resolved_model.thinking_level,
             )
             remote_manifest = (
                 join_gcs(output_ref, manifest_path_for(output).name)
@@ -600,6 +625,8 @@ def main() -> None:
                 language=language,
                 language_code=args.language_code,
                 model=args.model,
+                api_model=resolved_model.api_model,
+                thinking_level=resolved_model.thinking_level,
                 row_count=len(source.head(args.limit)) if args.limit is not None else len(source),
                 workers=args.workers,
                 retries=args.retries,
