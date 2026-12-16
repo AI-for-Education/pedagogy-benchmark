@@ -9,6 +9,7 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "fab-benchmark-runner",
     "fabdata-llm",
     "python-dotenv == 1.*",
     "numpy == 2.*",
@@ -30,9 +31,12 @@ dependencies = [
     "adjusttext >= 1.3.0",
     "hf_xet >= 1.1.10",
     "cloudpathlib[azure]>=0.24.0",
+    "google-cloud-storage>=3.0.0",
+    "google-genai>=1.0.0",
 ]
 
 [tool.uv.sources]
+fab-benchmark-runner = { git = "https://github.com/Fab-Inc/qa-benchmarks-monorepo.git", rev = "e1ca0c141be93c37cbf076dd332b5bfd4c1c8995", subdirectory = "packages/fab_benchmark_runner" }
 fabdata-llm = { git = "https://github.com/AI-for-Education/fabdata-llm.git", rev = "dev" }
 
 [dependency-groups]
@@ -40,7 +44,16 @@ dev = [
     "ipykernel>=6.29.5",
     "pdfplumber>=0.11.7",
     "pypdf2>=3.0.1",
+    "pytest>=8.0.0",
+]
+translation = [
+    "google-cloud-storage>=3.0.0",
+    "google-genai>=1.0.0",
+    "pandas==2.2.*",
+    "pydantic>=2.0.0",
+    "python-dotenv==1.*",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

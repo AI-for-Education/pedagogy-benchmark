@@ -44,6 +44,23 @@ validated canonical language release (data/final)
 Human-reviewed and machine-translated inputs converge at the canonical-language boundary. Model
 evaluation must not have separate calling logic for the two provenance types.
 
+For machine translation, `build_core300_translation_source.py` deterministically selects the same
+21 few-shot and 300 scored English items used by evaluation. `translate_cdpk_gemini.py` translates
+that package directly through the Gemini SDK and can checkpoint locally or to GCS. A completed
+translation and its hashed manifest are accepted by `prepare_core300_machine_release.py`, which
+creates the same canonical dev/test layout used by reviewed releases. Cloud Run configuration lives
+under `deploy/cloudrun/translation/`.
+
+`scripts/build_fab_bench_inputs.py` implements that shared boundary. It reads any valid release
+manifest, selects the three target-language development examples matching each scored item's
+category, and writes 300 native Fab Bench calls per language under `build/fab-bench/<release>/`.
+The generated JSONL is a reproducible build artifact and is not committed.
+
+`scripts/score_fab_bench_results.py` joins native Fab Bench responses back to the same release
+manifest and uses the benchmark's existing answer parser. It emits item-, language-, and
+category-level scores while retaining missing, failed, and unparseable calls in the full release
+denominator. This scorer is also shared by human-reviewed and machine-translated releases.
+
 ## Review-platform source hashes
 
 Internal provenance retains the exact byte hash of each language's supplied English source file.

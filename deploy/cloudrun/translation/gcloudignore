@@ -1,0 +1,12 @@
+.git
+.venv
+build
+data
+artifacts
+mockups
+infographic_build
+fab-benchmarks-configs
+**/__pycache__
+**/*.pyc
+.env
+.dvc/config.local

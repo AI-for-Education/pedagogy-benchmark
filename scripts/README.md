@@ -6,6 +6,12 @@
 > not launch new paid runs with the legacy runner in the meantime. Human-reviewed Core300
 > preparation and validation are documented in the dedicated section below.
 
+> **V2 machine translations:** do not use the legacy `translate_benchmark.py`/FDLLM path. Build the
+> frozen source with `build_core300_translation_source.py`, translate it with the direct Gemini SDK
+> runner `translate_cdpk_gemini.py`, and convert completed outputs with
+> `prepare_core300_machine_release.py`. The resulting release manifest is the input to the native
+> Fab Bench adapter. Cloud Run instructions are in `deploy/cloudrun/translation/README.md`.
+
 This branch (`multilingual_base`) runs and maintains the
 [Fab AI Multilingual Pedagogy Benchmark](https://www.fab-ai.org/initiatives/ai-for-education/edtech-quality/benchmarks?benchmarkType=multilingual_pedagogy&benchmark=EN&modelMode=default&price=10&dataset=&models=%5B%5D):
 the pedagogy benchmark translated into other languages, run on many LLMs, and published on the

@@ -47,12 +47,73 @@ uv run python scripts/validate_core300_release.py
 uv run pytest -q
 ```
 
+Build and check its native Fab Bench inputs:
+
+```bash
+uv run python scripts/build_fab_bench_inputs.py \
+  --release configs/releases/core300-human-reviewed-v1.yaml
+uv run fab-bench check-inputs \
+  build/fab-bench/core300-human-reviewed-v1/inputs.jsonl
+```
+
+After Fab Bench has run the configured models, score the experiment with the benchmark's existing
+A–G answer parser:
+
+```bash
+uv run python scripts/score_fab_bench_results.py \
+  build/fab-bench/core300-human-reviewed-v1/experiment \
+  --release configs/releases/core300-human-reviewed-v1.yaml
+```
+
+This writes item-, language-, and category-level CSVs under
+`build/fab-bench/core300-human-reviewed-v1/scores/`. Missing calls, API errors, and unparseable
+answers are reported separately and remain in the fixed 300-item denominator rather than being
+silently dropped.
+
+The adapter reads the release manifest rather than branching on provenance. Human-reviewed and
+machine-translated releases therefore use the same prompt and input-generation code. Every call ID
+includes the immutable release version, language code and English-derived question ID so responses
+cannot be reused across translation versions by accident.
+
+## Machine-translation pipeline
+
+V2 uses the direct Gemini SDK for translation and Fab Bench for evaluation. The two stages meet at
+the immutable release manifest; FDLLM is not used to generate translations.
+
+Build the exact 321-row English package shared by every translated language:
+
+```bash
+uv run python scripts/build_core300_translation_source.py
+```
+
+For a local two-item translation smoke test:
+
+```bash
+uv run python scripts/translate_cdpk_gemini.py \
+  --languages Hausa \
+  --language-code ha \
+  --output-slug ha \
+  --model EXACT_GEMINI_MODEL_ID \
+  --env-file .env \
+  --limit 2
+```
+
+The production runner accepts local paths or `gs://` URIs, uploads a checkpoint after each completed
+question, and resumes from the GCS checkpoint. Cloud Run packaging and deployment instructions are
+in [`deploy/cloudrun/translation/README.md`](deploy/cloudrun/translation/README.md).
+
+After a complete translation, `scripts/prepare_core300_machine_release.py` verifies the source and
+output hashes, splits the 21 development examples from the 300 scored items, records provenance,
+and adds the language to a draft machine-translated release. That release is then passed unchanged
+to `build_fab_bench_inputs.py` and `score_fab_bench_results.py`.
+
 ## Repository layout
 
 ```
 ├── archive/                 # documentation for retired versions/experiments
 ├── build/                   # reproducible local builds; ignored
 ├── configs/releases/        # active immutable release manifests
+├── deploy/cloudrun/         # translation container and Cloud Run Job deployment
 ├── configs/models/          # model panels and historical experiment panels
 ├── docs/                    # version and repository-boundary documentation
 ├── data/
@@ -61,8 +122,8 @@ uv run pytest -q
 │   ├── cache/                # archived/shared legacy response cache (DVC)
 │   └── results/              # generated local results; ignored
 ├── fab-benchmarks-configs/  # submodule: custom_models.yaml, models.csv, providers.csv
-├── scripts/                 # preparation, validation and legacy analysis tools
-├── src/cdpk/                # prompts, answer parsing and current benchmark code
+├── scripts/                 # source, translation, release, evaluation and analysis tools
+├── src/cdpk/                # release contracts, cloud helpers, prompts and scoring
 └── tests/                   # release and preparation integrity tests
 ```
 
