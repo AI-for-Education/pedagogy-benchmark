@@ -9,7 +9,7 @@ import pandas as pd
 import yaml
 from fab_benchmark_runner import ModelInput, write_inputs
 
-from .benchmark_constants import ROOT
+from .paths import ROOT
 
 
 CHOICE_LABELS = tuple("ABCDEFG")

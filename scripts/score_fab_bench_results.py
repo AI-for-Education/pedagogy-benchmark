@@ -5,13 +5,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from cdpk.benchmark_constants import ROOT
 from cdpk.fab_bench_inputs import load_release
 from cdpk.fab_bench_scoring import (
     category_summary,
     language_summary,
     score_experiment,
 )
+from cdpk.paths import ROOT
 
 
 DEFAULT_RELEASE = ROOT / "configs/releases/core300-human-reviewed-v1.yaml"

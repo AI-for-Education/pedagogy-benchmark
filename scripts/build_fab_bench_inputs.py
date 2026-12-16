@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from cdpk.benchmark_constants import ROOT
 from cdpk.fab_bench_inputs import load_release, write_benchmark_inputs
+from cdpk.paths import ROOT
 
 
 DEFAULT_RELEASE = ROOT / "configs/releases/core300-human-reviewed-v1.yaml"

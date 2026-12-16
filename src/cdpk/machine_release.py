@@ -8,8 +8,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from .benchmark_constants import ROOT
 from .core300_source import EXPECTED_COLUMNS, sha256_file, validate_translation_source
+from .paths import ROOT
 
 
 TRANSLATED_COLUMNS = ("question", "answer_a", "answer_b", "answer_c", "answer_d")

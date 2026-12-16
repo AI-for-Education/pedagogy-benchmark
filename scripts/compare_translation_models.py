@@ -21,7 +21,7 @@ from pydantic import BaseModel
 
 from cdpk.core300_source import TRANSLATION_SOURCE
 from cdpk.translation_models import resolve_gemini_model
-from scripts.translate_cdpk_gemini import (
+from translate_cdpk_gemini import (
     TRANSLATED_COLUMNS,
     TranslatedItem,
     generation_config,

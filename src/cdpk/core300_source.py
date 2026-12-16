@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from .benchmark_constants import ROOT
+from .paths import ROOT
 
 
 FULL_CDPK = ROOT / "data/pedagogy_benchmark_full_datasets/pedagogy_benchmark_cdpk.csv"

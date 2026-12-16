@@ -5,13 +5,13 @@ import yaml
 from fab_benchmark_runner import check_inputs_file, read_inputs
 
 from cdpk.benchmark_answers import gen_prompt
-from cdpk.benchmark_constants import ROOT
 from cdpk.fab_bench_inputs import (
     build_inputs,
     format_question,
     load_release,
     write_benchmark_inputs,
 )
+from cdpk.paths import ROOT
 
 
 RELEASE = ROOT / "configs/releases/core300-human-reviewed-v1.yaml"

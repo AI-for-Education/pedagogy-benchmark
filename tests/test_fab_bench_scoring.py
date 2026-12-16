@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pytest
 
-from cdpk.benchmark_constants import ROOT
 from cdpk.fab_bench_scoring import (
     category_summary,
     gold_items,
@@ -10,6 +9,7 @@ from cdpk.fab_bench_scoring import (
     parse_model_answer,
     score_result_rows,
 )
+from cdpk.paths import ROOT
 
 
 RELEASE = ROOT / "configs/releases/core300-human-reviewed-v1.yaml"
