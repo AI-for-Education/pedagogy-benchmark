@@ -434,39 +434,48 @@ Models missing from `models.csv` are dropped (listed as a warning). Uploading re
 
 ---
 
-## Step 7b: Publish result files to GCS (new results schema: `write_result_files.py`, `upload_result_files.py`)
+## Step 7b: Publish result files to GCS (results schema v1.0: `write_results_files.py`, `upload_results.py`)
 
-The new results schema, shared with `LLM_benchmark` (CDPK-en, SEND-en) and
-`qa-benchmarks-monorepo` (LK): for each benchmark, a metrics CSV, a metadata JSON and a frontier
-JSON, uploaded to `gs://fab-benchmarks-hub/metrics/`. **Each language is its own benchmark**,
-`CDPK-<ISO 639 code>`:
+Results are also published in the results schema shared by every benchmark repo. Its reference
+copy is [`docs/results_schema.md` in fab-benchmarks-configs](https://github.com/Fab-Inc/fab-benchmarks-configs/blob/tmp/results-schema/docs/results_schema.md)
+(branch `tmp/results-schema`). **Each language is its own benchmark**, `CDPK-<ISO 639 code>`, defined in
+[`results_config.json`](../results_config.json). That file is the only hand-written input: the
+metric (accuracy), the benchmarks, their item count and their subsets. Each benchmark gets three
+generated files, uploaded to `gs://fab-benchmarks-hub/benchmarks/<benchmark>/dt=YYYY-MM-DD/`:
 
-| Language | Cache folders read | GCS folder (`fab-benchmarks-hub/metrics/`) |
+| File | Content |
+|---|---|
+| `<benchmark>_metadata.json` | the benchmark's entry in `results_config.json`, the metric's full definition, the experiments in the data |
+| `<benchmark>_metric_data.csv` | one row per (experiment, model, subset, metric): `metric_value` at full precision, `n_items_counted`, `n_items_null` |
+| `<benchmark>_response_data.csv` | one row per (experiment, model, subset): `n_items`, `n_call_errors`, input/answer/reasoning/output tokens (totals and means), latency (total and median) |
+
+| Language | Cache folders read | Benchmark (GCS folder `fab-benchmarks-hub/benchmarks/<benchmark>/`) |
 |---|---|---|
-| Arabic | `data/cache/CDPK_Arabic_ep_*` | `CDPK-ar_accuracy/` |
-| Dari | `data/cache/CDPK_Dari_ep_*` | `CDPK-prs_accuracy/` |
-| Hausa | `data/cache/CDPK_Hausa_ep_*` | `CDPK-ha_accuracy/` |
-| Luganda | `data/cache/CDPK_Luganda_ep_*` | `CDPK-lg_accuracy/` |
-| Nyankore | `data/cache/CDPK_Nyankore_ep_*` | `CDPK-nyn_accuracy/` |
-| Pashto | `data/cache/CDPK_Pashto_ep_*` | `CDPK-ps_accuracy/` |
-| Kiswahili | `data/cache/CDPK_Swahili_ep_*` | `CDPK-sw_accuracy/` |
-| Yoruba | `data/cache/CDPK_Yoruba_ep_*` | `CDPK-yo_accuracy/` |
+| Arabic | `data/cache/CDPK_Arabic_ep_*` | `CDPK-ar` |
+| Dari | `data/cache/CDPK_Dari_ep_*` | `CDPK-prs` |
+| Hausa | `data/cache/CDPK_Hausa_ep_*` | `CDPK-ha` |
+| Luganda | `data/cache/CDPK_Luganda_ep_*` | `CDPK-lg` |
+| Nyankore | `data/cache/CDPK_Nyankore_ep_*` | `CDPK-nyn` |
+| Pashto | `data/cache/CDPK_Pashto_ep_*` | `CDPK-ps` |
+| Kiswahili | `data/cache/CDPK_Swahili_ep_*` | `CDPK-sw` |
+| Yoruba | `data/cache/CDPK_Yoruba_ep_*` | `CDPK-yo` |
 
 **English is not published from here:** CDPK-en comes from `LLM_benchmark`, which runs the
 leaderboard's English dataset and prompt. Merging `LLM_benchmark` and `pedagogy-benchmark` into a
 single repo is left for later (see [`consolidation_plan.md`](../consolidation_plan.md)). Twi (`tw`),
 Xhosa (`xh`), Northern Sotho (`nso`) and French (`fr`) will be added once enough models have been
-run on them: add them to `LANGUAGES` in `write_result_files.py` and to
-[`leaderboard_config.json`](../leaderboard_config.json).
+run on them: add them to `LANGUAGES` in `write_results_files.py` and to `results_config.json`.
 
 ```bash
-# 1. Write results/CDPK-<code>/CDPK-<code>_accuracy{.csv,_metadata.json,_frontiers.json} (gitignored)
-uv run python scripts/write_result_files.py                    # every language
-uv run python scripts/write_result_files.py --benchmark CDPK-sw
+# 1. Write results/CDPK-<code>/CDPK-<code>_{metadata.json,metric_data.csv,response_data.csv} (gitignored)
+uv run python scripts/write_results_files.py                    # every language
+uv run python scripts/write_results_files.py --benchmark CDPK-sw
 
-# 2. Upload them to gs://fab-benchmarks-hub/metrics/<benchmark>_accuracy/dt=YYYY-MM-DD/
-uv run python scripts/upload_result_files.py --dry-run         # list the destinations, upload nothing
-uv run python scripts/upload_result_files.py
+# 2. Check them against the schema, then upload them to
+#    gs://fab-benchmarks-hub/benchmarks/<benchmark>/dt=YYYY-MM-DD/
+uv run python scripts/upload_results.py --dry-run               # check and list, upload nothing
+uv run python scripts/upload_results.py --bucket-folder tmp-test/benchmarks --benchmark CDPK-sw  # test upload
+uv run python scripts/upload_results.py
 ```
 
 - **Responses are read from `data/cache` only, never `data/cache_local`**, so anyone can reproduce
@@ -474,25 +483,33 @@ uv run python scripts/upload_result_files.py
 - **Models:** those in `configs/models/full_list_default_models_20260218.yaml` (no exclusion
   list). A listed model with no cache is reported and skipped; a model with only some
   categories cached stops the run.
-- **Metrics CSV:** one overall row per model (`benchmark_subset` empty), then one row per subject
-  (`{"subject":"Science"}`, ..., `{"subject":"General"}`) and per level
-  (`{"level":"Pre-primary"}`, `{"level":"Primary"}`, `{"level":"Secondary"}`). These are the same
-  rules as CDPK-en. The breakdowns come from `"benchmark_subsets": ["subject", "level"]` in
-  `leaderboard_config.json` (also copied into the metadata JSON); `[]` would publish the overall
-  rows only. Levels overlap: a question tagged `All` counts in all three. Accuracy is in %,
-  and an unparseable answer counts as wrong, as in step 6. Only the key and value columns are
-  filled; stderr, CI, n and tokens are empty placeholders for now.
-- **Frontiers:** price (3:1 blended price) and size (open-weight models only), for overall and
-  for each subject and level. Each frontier has its `benchmark_subset` as an object (`{}` for
-  overall, `{"subject": "Maths"}`, ...). Prices and sizes come from the shared `models.csv`
-  (`gs://fab-open-configs`, see step 0).
-- **Upload:** each day's upload goes to its own `dt=` folder (today in UTC, or `--date
-  YYYY-MM-DD`); uploading again on the same day overwrites that day's files, with a warning. The
-  upload needs Google credentials: run `gcloud auth application-default login` with an account
-  that has "Storage Object Admin" on `fab-benchmarks-hub` (project `fab-benchmarks-485014`).
-- `src/cdpk/metrics.py`, `benchmark_frontiers.py`, `frontier.py` and `upload_result_files.py` are
-  copies of the same files in `LLM_benchmark` (themselves copies of qa-benchmarks-monorepo's
-  `fab_benchmark_publisher`), to be replaced by one shared package later.
+- **Items:** 899 per language (`n_items` in `results_config.json`); the run stops if the data has
+  another count. When the question set changes on purpose, update `n_items` and `items_version`
+  in the config and `experiment_slug` (`final-899-items`) in `write_results_files.py`.
+- **Accuracy:** in %, at full precision. An answer the regex parser cannot read, or a failed API
+  call, counts as wrong (`null_values_included: true`, null counted as 0), as in step 6;
+  `n_items_null` is the number of such items.
+- **Subsets:** one overall row per model (`subset_key` and `subset_value` empty), then one row per
+  subject (`creative-arts`, `gen-pk`, `literacy`, `maths`, `science`, `social-studies`,
+  `technology`) and per level (`pre-primary`, `primary`, `secondary`). The dataset's "General"
+  category is `gen-pk`, the same slug as CDPK-en's "Gen PK". Levels overlap: a question tagged
+  `All` counts in all three. These are the same rules as CDPK-en.
+- **Tokens and latency** come from the cache (`TokensUsed`, `TokensUsedCompletion`,
+  `TokensUsedReasoning`, `Latency`): input = `TokensUsed − TokensUsedCompletion`. They are not
+  right for every provider yet: Gemini and Grok leave reasoning out of the completion count, so
+  their answer tokens can be negative (`upload_results.py` warns about it; it does not stop the
+  upload). Retries are not recorded, so the retry columns are empty. Details in the docstring of
+  `write_results_files.py`.
+- **No frontiers, cost or leaderboard settings** in these files: they belong to the consumers
+  (e.g. `fab-website-benchmark-publisher`), as the schema requires.
+- **Upload:** every file is checked against the schema first (`check_result_files`); any error
+  means nothing is uploaded. Each day's upload goes to its own `dt=` folder (today in UTC, or
+  `--date YYYY-MM-DD`); uploading again on the same day overwrites that day's files, with a
+  warning. The upload needs Google credentials: run `gcloud auth application-default login` with
+  an account that has "Storage Object Admin" on `fab-benchmarks-hub` (project
+  `fab-benchmarks-485014`).
+- `src/cdpk/results_files.py` and `scripts/upload_results.py` are the same code as in
+  `LLM_benchmark`; keep them in step until the repos are merged.
 
 ---
 

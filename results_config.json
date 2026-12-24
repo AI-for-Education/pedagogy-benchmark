@@ -1,0 +1,301 @@
+{
+  "schema_version": "1.0",
+  "metrics": [
+    {
+      "metric_slug": "accuracy",
+      "display_name": "Accuracy",
+      "description": "Percentage of multiple-choice questions answered correctly. Answers that cannot be parsed and failed API calls count as wrong.",
+      "unit": "%",
+      "is_higher_better": true,
+      "aggregation_type": "mean",
+      "null_values_included": true,
+      "null_meaning": "The answer could not be parsed (bad format) or the API call failed. Counted as wrong (0).",
+      "value_range": [0, 100],
+      "displayed_decimal_places": 2,
+      "ci_level": null,
+      "ci_method": null
+    }
+  ],
+  "benchmarks": [
+    {
+      "benchmark_slug": "CDPK-ar",
+      "display_name_short": "CDPK Arabic",
+      "display_name_long": "Cross-Domain Pedagogical Knowledge Benchmark (Arabic)",
+      "description": "Multiple-choice questions on pedagogical knowledge and teaching practices, general and subject-specific, from teacher professional exams, machine-translated from English into Arabic. The prompt's instructions are in English.",
+      "items_version": "v1",
+      "n_items": 899,
+      "subsets": [
+        {
+          "subset_key": "subject",
+          "display_name": "Subject",
+          "subsets_overlap": false,
+          "values": [
+            {"value": "creative-arts", "display_name": "Creative arts"},
+            {"value": "gen-pk", "display_name": "Gen PK"},
+            {"value": "literacy", "display_name": "Literacy"},
+            {"value": "maths", "display_name": "Maths"},
+            {"value": "science", "display_name": "Science"},
+            {"value": "social-studies", "display_name": "Social studies"},
+            {"value": "technology", "display_name": "Technology"}
+          ]
+        },
+        {
+          "subset_key": "level",
+          "display_name": "Level",
+          "subsets_overlap": true,
+          "values": [
+            {"value": "pre-primary", "display_name": "Pre-primary"},
+            {"value": "primary", "display_name": "Primary"},
+            {"value": "secondary", "display_name": "Secondary"}
+          ]
+        }
+      ],
+      "metrics": ["accuracy"]
+    },
+    {
+      "benchmark_slug": "CDPK-prs",
+      "display_name_short": "CDPK Dari",
+      "display_name_long": "Cross-Domain Pedagogical Knowledge Benchmark (Dari)",
+      "description": "Multiple-choice questions on pedagogical knowledge and teaching practices, general and subject-specific, from teacher professional exams, machine-translated from English into Dari. The prompt's instructions are in English.",
+      "items_version": "v1",
+      "n_items": 899,
+      "subsets": [
+        {
+          "subset_key": "subject",
+          "display_name": "Subject",
+          "subsets_overlap": false,
+          "values": [
+            {"value": "creative-arts", "display_name": "Creative arts"},
+            {"value": "gen-pk", "display_name": "Gen PK"},
+            {"value": "literacy", "display_name": "Literacy"},
+            {"value": "maths", "display_name": "Maths"},
+            {"value": "science", "display_name": "Science"},
+            {"value": "social-studies", "display_name": "Social studies"},
+            {"value": "technology", "display_name": "Technology"}
+          ]
+        },
+        {
+          "subset_key": "level",
+          "display_name": "Level",
+          "subsets_overlap": true,
+          "values": [
+            {"value": "pre-primary", "display_name": "Pre-primary"},
+            {"value": "primary", "display_name": "Primary"},
+            {"value": "secondary", "display_name": "Secondary"}
+          ]
+        }
+      ],
+      "metrics": ["accuracy"]
+    },
+    {
+      "benchmark_slug": "CDPK-ha",
+      "display_name_short": "CDPK Hausa",
+      "display_name_long": "Cross-Domain Pedagogical Knowledge Benchmark (Hausa)",
+      "description": "Multiple-choice questions on pedagogical knowledge and teaching practices, general and subject-specific, from teacher professional exams, machine-translated from English into Hausa. The prompt's instructions are in English.",
+      "items_version": "v1",
+      "n_items": 899,
+      "subsets": [
+        {
+          "subset_key": "subject",
+          "display_name": "Subject",
+          "subsets_overlap": false,
+          "values": [
+            {"value": "creative-arts", "display_name": "Creative arts"},
+            {"value": "gen-pk", "display_name": "Gen PK"},
+            {"value": "literacy", "display_name": "Literacy"},
+            {"value": "maths", "display_name": "Maths"},
+            {"value": "science", "display_name": "Science"},
+            {"value": "social-studies", "display_name": "Social studies"},
+            {"value": "technology", "display_name": "Technology"}
+          ]
+        },
+        {
+          "subset_key": "level",
+          "display_name": "Level",
+          "subsets_overlap": true,
+          "values": [
+            {"value": "pre-primary", "display_name": "Pre-primary"},
+            {"value": "primary", "display_name": "Primary"},
+            {"value": "secondary", "display_name": "Secondary"}
+          ]
+        }
+      ],
+      "metrics": ["accuracy"]
+    },
+    {
+      "benchmark_slug": "CDPK-lg",
+      "display_name_short": "CDPK Luganda",
+      "display_name_long": "Cross-Domain Pedagogical Knowledge Benchmark (Luganda)",
+      "description": "Multiple-choice questions on pedagogical knowledge and teaching practices, general and subject-specific, from teacher professional exams, machine-translated from English into Luganda. The prompt's instructions are in English.",
+      "items_version": "v1",
+      "n_items": 899,
+      "subsets": [
+        {
+          "subset_key": "subject",
+          "display_name": "Subject",
+          "subsets_overlap": false,
+          "values": [
+            {"value": "creative-arts", "display_name": "Creative arts"},
+            {"value": "gen-pk", "display_name": "Gen PK"},
+            {"value": "literacy", "display_name": "Literacy"},
+            {"value": "maths", "display_name": "Maths"},
+            {"value": "science", "display_name": "Science"},
+            {"value": "social-studies", "display_name": "Social studies"},
+            {"value": "technology", "display_name": "Technology"}
+          ]
+        },
+        {
+          "subset_key": "level",
+          "display_name": "Level",
+          "subsets_overlap": true,
+          "values": [
+            {"value": "pre-primary", "display_name": "Pre-primary"},
+            {"value": "primary", "display_name": "Primary"},
+            {"value": "secondary", "display_name": "Secondary"}
+          ]
+        }
+      ],
+      "metrics": ["accuracy"]
+    },
+    {
+      "benchmark_slug": "CDPK-nyn",
+      "display_name_short": "CDPK Nyankore",
+      "display_name_long": "Cross-Domain Pedagogical Knowledge Benchmark (Nyankore)",
+      "description": "Multiple-choice questions on pedagogical knowledge and teaching practices, general and subject-specific, from teacher professional exams, machine-translated from English into Nyankore. The prompt's instructions are in English.",
+      "items_version": "v1",
+      "n_items": 899,
+      "subsets": [
+        {
+          "subset_key": "subject",
+          "display_name": "Subject",
+          "subsets_overlap": false,
+          "values": [
+            {"value": "creative-arts", "display_name": "Creative arts"},
+            {"value": "gen-pk", "display_name": "Gen PK"},
+            {"value": "literacy", "display_name": "Literacy"},
+            {"value": "maths", "display_name": "Maths"},
+            {"value": "science", "display_name": "Science"},
+            {"value": "social-studies", "display_name": "Social studies"},
+            {"value": "technology", "display_name": "Technology"}
+          ]
+        },
+        {
+          "subset_key": "level",
+          "display_name": "Level",
+          "subsets_overlap": true,
+          "values": [
+            {"value": "pre-primary", "display_name": "Pre-primary"},
+            {"value": "primary", "display_name": "Primary"},
+            {"value": "secondary", "display_name": "Secondary"}
+          ]
+        }
+      ],
+      "metrics": ["accuracy"]
+    },
+    {
+      "benchmark_slug": "CDPK-ps",
+      "display_name_short": "CDPK Pashto",
+      "display_name_long": "Cross-Domain Pedagogical Knowledge Benchmark (Pashto)",
+      "description": "Multiple-choice questions on pedagogical knowledge and teaching practices, general and subject-specific, from teacher professional exams, machine-translated from English into Pashto. The prompt's instructions are in English.",
+      "items_version": "v1",
+      "n_items": 899,
+      "subsets": [
+        {
+          "subset_key": "subject",
+          "display_name": "Subject",
+          "subsets_overlap": false,
+          "values": [
+            {"value": "creative-arts", "display_name": "Creative arts"},
+            {"value": "gen-pk", "display_name": "Gen PK"},
+            {"value": "literacy", "display_name": "Literacy"},
+            {"value": "maths", "display_name": "Maths"},
+            {"value": "science", "display_name": "Science"},
+            {"value": "social-studies", "display_name": "Social studies"},
+            {"value": "technology", "display_name": "Technology"}
+          ]
+        },
+        {
+          "subset_key": "level",
+          "display_name": "Level",
+          "subsets_overlap": true,
+          "values": [
+            {"value": "pre-primary", "display_name": "Pre-primary"},
+            {"value": "primary", "display_name": "Primary"},
+            {"value": "secondary", "display_name": "Secondary"}
+          ]
+        }
+      ],
+      "metrics": ["accuracy"]
+    },
+    {
+      "benchmark_slug": "CDPK-sw",
+      "display_name_short": "CDPK Kiswahili",
+      "display_name_long": "Cross-Domain Pedagogical Knowledge Benchmark (Kiswahili)",
+      "description": "Multiple-choice questions on pedagogical knowledge and teaching practices, general and subject-specific, from teacher professional exams, machine-translated from English into Kiswahili. The prompt's instructions are in English.",
+      "items_version": "v1",
+      "n_items": 899,
+      "subsets": [
+        {
+          "subset_key": "subject",
+          "display_name": "Subject",
+          "subsets_overlap": false,
+          "values": [
+            {"value": "creative-arts", "display_name": "Creative arts"},
+            {"value": "gen-pk", "display_name": "Gen PK"},
+            {"value": "literacy", "display_name": "Literacy"},
+            {"value": "maths", "display_name": "Maths"},
+            {"value": "science", "display_name": "Science"},
+            {"value": "social-studies", "display_name": "Social studies"},
+            {"value": "technology", "display_name": "Technology"}
+          ]
+        },
+        {
+          "subset_key": "level",
+          "display_name": "Level",
+          "subsets_overlap": true,
+          "values": [
+            {"value": "pre-primary", "display_name": "Pre-primary"},
+            {"value": "primary", "display_name": "Primary"},
+            {"value": "secondary", "display_name": "Secondary"}
+          ]
+        }
+      ],
+      "metrics": ["accuracy"]
+    },
+    {
+      "benchmark_slug": "CDPK-yo",
+      "display_name_short": "CDPK Yoruba",
+      "display_name_long": "Cross-Domain Pedagogical Knowledge Benchmark (Yoruba)",
+      "description": "Multiple-choice questions on pedagogical knowledge and teaching practices, general and subject-specific, from teacher professional exams, machine-translated from English into Yoruba. The prompt's instructions are in English.",
+      "items_version": "v1",
+      "n_items": 899,
+      "subsets": [
+        {
+          "subset_key": "subject",
+          "display_name": "Subject",
+          "subsets_overlap": false,
+          "values": [
+            {"value": "creative-arts", "display_name": "Creative arts"},
+            {"value": "gen-pk", "display_name": "Gen PK"},
+            {"value": "literacy", "display_name": "Literacy"},
+            {"value": "maths", "display_name": "Maths"},
+            {"value": "science", "display_name": "Science"},
+            {"value": "social-studies", "display_name": "Social studies"},
+            {"value": "technology", "display_name": "Technology"}
+          ]
+        },
+        {
+          "subset_key": "level",
+          "display_name": "Level",
+          "subsets_overlap": true,
+          "values": [
+            {"value": "pre-primary", "display_name": "Pre-primary"},
+            {"value": "primary", "display_name": "Primary"},
+            {"value": "secondary", "display_name": "Secondary"}
+          ]
+        }
+      ],
+      "metrics": ["accuracy"]
+    }
+  ]
+}

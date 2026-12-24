@@ -54,17 +54,18 @@ use; leave the others empty. `.env` is ignored by git, never commit real keys.
 │   ├── cache/, cache_local/               # cached model responses (shared via DVC / local only)
 │   ├── results/                           # benchmark results and multilingual tables
 │   └── web/                               # leaderboard JSON files
-├── leaderboard_config.json  # benchmarks (one per language) and metrics of the new results schema
-├── results/                 # new-schema result files, CDPK-<code>/ (gitignored, uploaded to GCS)
+├── results_config.json      # results schema config: the metric and the benchmarks (one per language)
+├── results/                 # results schema files, CDPK-<code>/ (gitignored, uploaded to GCS)
 ├── scripts/                 # pipeline scripts, see scripts/README.md
-├── src/cdpk/                # benchmark code (prompts per language, runner, answer parsing, metrics)
+├── src/cdpk/                # benchmark code (prompts per language, runner, answer parsing, result files)
 └── tests/                   # uv run pytest
 ```
 
-Results are also published in the new results schema shared with `LLM_benchmark` and
-`qa-benchmarks-monorepo`, one benchmark per language (`CDPK-ar`, `CDPK-sw`, ...), to
-`gs://fab-benchmarks-hub/metrics/`: see
-[`scripts/README.md`, step 7b](scripts/README.md#step-7b-publish-result-files-to-gcs-new-results-schema-write_result_filespy-upload_result_filespy).
+Results are also published in the results schema v1.0 shared by every benchmark repo
+([`docs/results_schema.md` in fab-benchmarks-configs](https://github.com/Fab-Inc/fab-benchmarks-configs/blob/tmp/results-schema/docs/results_schema.md)),
+one benchmark per language (`CDPK-ar`, `CDPK-sw`, ...), to
+`gs://fab-benchmarks-hub/benchmarks/<benchmark>/`: see
+[`scripts/README.md`, step 7b](scripts/README.md#step-7b-publish-result-files-to-gcs-results-schema-v10-write_results_filespy-upload_resultspy).
 English (CDPK-en) is published from `LLM_benchmark` until the two repos are merged
 ([`consolidation_plan.md`](consolidation_plan.md)).
 
