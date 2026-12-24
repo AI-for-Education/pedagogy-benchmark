@@ -248,10 +248,21 @@ def test_unexpected_item_count_stops(env):
         run(cfg, tmp)
 
 
-def test_partial_cache_is_an_error(env):
+def test_model_with_a_partial_cache_is_left_out(env, capsys):
     cfg, tmp = env
     (tmp / "cache" / "c2" / "resps_good.csv").unlink()
-    with pytest.raises(ValueError, match="no cache file"):
+    run(cfg, tmp)
+    assert "good" not in read(tmp, "metric_data").index.get_level_values(0)
+    assert "good" not in read(tmp, "response_data").index.get_level_values(0)
+    assert "WARNING: good left out, no cache file for c2" in capsys.readouterr().out
+
+
+def test_cache_with_the_wrong_row_count_is_an_error(env):
+    cfg, tmp = env
+    pd.DataFrame({"answers": ["?"], "resps": ["A"]}).to_csv(
+        tmp / "cache" / "c2" / "resps_good.csv", index=False
+    )
+    with pytest.raises(ValueError, match="c2 cache has 1 rows, expected 2"):
         run(cfg, tmp)
 
 

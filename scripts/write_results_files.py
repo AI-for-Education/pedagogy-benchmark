@@ -95,9 +95,9 @@ reports them the same way for every provider, which it does not yet:
   about them; they do not stop the upload.
 
 Only models in the benchmark's model list are published: a model dropped from that
-list can still have files in the cache. A listed model with no cache file is
-reported (not run yet); a model with cache files for only some categories stops the
-run.
+list can still have files in the cache. A listed model with no cache file (not run
+yet) or with cache files for only some categories (e.g. a run in progress) is left
+out and reported.
 """
 
 from __future__ import annotations
@@ -327,18 +327,21 @@ CACHE_COLUMNS = (
 
 def score_items(
     cfg: BenchmarkConfig, items: pd.DataFrame, models: list[str]
-) -> tuple[pd.DataFrame, list[str], list[str]]:
+) -> tuple[pd.DataFrame, list[str], dict[str, list[str]], list[str]]:
     """One row per (model, kept item): the item, its cached response and its score.
 
-    A listed model must have a cache file for every question config: models with none
-    are reported (not run yet), models with only some stop the run.
+    Only models with a cache file for every question config are scored. Models with
+    none (not run yet) and models with only some (e.g. a run in progress) are left
+    out and reported. A cache file with the wrong number of rows stops the run.
 
     Returns:
         (scores: the items with model_slug, the CACHE_COLUMNS (NaN when absent from
          the file) and pred, the parsed answer (None when unparseable),
-         listed models with no cache, cached models that are not listed).
+         listed models with no cache,
+         {listed model with a partial cache: its missing question configs},
+         cached models that are not listed).
     """
-    rows, listed_not_cached, errors = [], [], []
+    rows, listed_not_cached, partly_cached, errors = [], [], {}, []
     for model in models:
         resps = {qc: read_responses(qc, model) for qc in cfg.question_configs}
         missing = [qc for qc, r in resps.items() if r is None]
@@ -346,7 +349,7 @@ def score_items(
             listed_not_cached.append(model)
             continue
         if missing:
-            errors.append(f"{model}: no cache file for {missing}")
+            partly_cached[model] = missing
             continue
         model_errors = []
         for qc, r in resps.items():
@@ -372,7 +375,7 @@ def score_items(
     scores = pd.concat(rows, ignore_index=True)
     scores["pred"] = scores["resps"].apply(clean_resps)
     cached_not_listed = sorted(cached_models(cfg) - set(models))
-    return scores, listed_not_cached, cached_not_listed
+    return scores, listed_not_cached, partly_cached, cached_not_listed
 
 
 def item_rows(scores: pd.DataFrame, experiment_slug: str, subset_keys: Sequence[str]) -> pd.DataFrame:
@@ -431,7 +434,7 @@ def write_benchmark(cfg: BenchmarkConfig, *, config_path: Path, out_root: Path) 
     subset_keys = [subset["subset_key"] for subset in benchmark["subsets"]]
 
     items, models = load_benchmark_items(cfg)
-    scores, listed_not_cached, cached_not_listed = score_items(cfg, items, models)
+    scores, listed_not_cached, partly_cached, cached_not_listed = score_items(cfg, items, models)
     rows = item_rows(scores, cfg.experiment_slug, subset_keys)
     paths = write_results_files(
         config, slug, rows, out_root / slug, null_value_by_metric=NULL_VALUE_BY_METRIC
@@ -445,6 +448,8 @@ def write_benchmark(cfg: BenchmarkConfig, *, config_path: Path, out_root: Path) 
     )
     if listed_not_cached:
         print(f"  in {cfg.models_config}.yaml but not in the cache: {', '.join(listed_not_cached)}")
+    for model, missing in partly_cached.items():
+        print(f"  WARNING: {model} left out, no cache file for {', '.join(missing)} (still running?)")
     if cached_not_listed:
         print(
             f"  in the cache but not in {cfg.models_config}.yaml (left out): "

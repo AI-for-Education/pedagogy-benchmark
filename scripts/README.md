@@ -482,8 +482,9 @@ uv run python scripts/upload_results.py
 - **Responses are read from `data/cache` only, never `data/cache_local`**, so anyone can reproduce
   the files after `dvc pull`. Run `merge_cache.py` (step 8) before writing the files for new runs.
 - **Models:** those in `configs/models/full_list_default_models_20260218.yaml` (no exclusion
-  list). A listed model with no cache is reported and skipped; a model with only some
-  categories cached stops the run.
+  list). A listed model with no cache (not run yet) or with only some categories cached (e.g. a
+  run in progress) is left out, with a message; a cache file with the wrong number of rows
+  stops the run.
 - **Items:** 899 per language (`n_items` in `results_config.json`); the run stops if the data has
   another count. When the question set changes on purpose, update `n_items` and `items_version`
   in the config and `experiment_slug` (`final-899-items`) in `write_results_files.py`.
@@ -492,9 +493,9 @@ uv run python scripts/upload_results.py
   `n_items_null` is the number of such items.
 - **Subsets:** one overall row per model (`subset_key` and `subset_value` empty), then one row per
   subject (`creative-arts`, `gen-pk`, `literacy`, `maths`, `science`, `social-studies`,
-  `technology`) and per level (`pre-primary`, `primary`, `secondary`). The dataset's "General"
-  category is `gen-pk`, the same slug as CDPK-en's "Gen PK". Levels overlap: a question tagged
-  `All` counts in all three. These are the same rules as CDPK-en.
+  `technology`) and per education level (`level`: `pre-primary`, `primary`, `secondary`). The
+  dataset's "General" category is `gen-pk`, the same slug as CDPK-en's "Gen PK". Levels overlap: a
+  question tagged `All` counts in all three. These are the same rules as CDPK-en.
 - **Tokens and latency** come from the cache (`TokensUsed`, `TokensUsedCompletion`,
   `TokensUsedReasoning`, `Latency`): input = `TokensUsed − TokensUsedCompletion`. They are not
   right for every provider yet: Gemini and Grok leave reasoning out of the completion count, so

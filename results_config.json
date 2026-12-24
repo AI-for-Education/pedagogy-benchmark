@@ -41,7 +41,7 @@
         },
         {
           "subset_key": "level",
-          "display_name": "Level",
+          "display_name": "Education Level",
           "subsets_overlap": true,
           "values": [
             {"value": "pre-primary", "display_name": "Pre-primary"},
@@ -76,7 +76,7 @@
         },
         {
           "subset_key": "level",
-          "display_name": "Level",
+          "display_name": "Education Level",
           "subsets_overlap": true,
           "values": [
             {"value": "pre-primary", "display_name": "Pre-primary"},
@@ -111,7 +111,7 @@
         },
         {
           "subset_key": "level",
-          "display_name": "Level",
+          "display_name": "Education Level",
           "subsets_overlap": true,
           "values": [
             {"value": "pre-primary", "display_name": "Pre-primary"},
@@ -146,7 +146,7 @@
         },
         {
           "subset_key": "level",
-          "display_name": "Level",
+          "display_name": "Education Level",
           "subsets_overlap": true,
           "values": [
             {"value": "pre-primary", "display_name": "Pre-primary"},
@@ -181,7 +181,7 @@
         },
         {
           "subset_key": "level",
-          "display_name": "Level",
+          "display_name": "Education Level",
           "subsets_overlap": true,
           "values": [
             {"value": "pre-primary", "display_name": "Pre-primary"},
@@ -216,7 +216,7 @@
         },
         {
           "subset_key": "level",
-          "display_name": "Level",
+          "display_name": "Education Level",
           "subsets_overlap": true,
           "values": [
             {"value": "pre-primary", "display_name": "Pre-primary"},
@@ -251,7 +251,7 @@
         },
         {
           "subset_key": "level",
-          "display_name": "Level",
+          "display_name": "Education Level",
           "subsets_overlap": true,
           "values": [
             {"value": "pre-primary", "display_name": "Pre-primary"},
@@ -286,7 +286,7 @@
         },
         {
           "subset_key": "level",
-          "display_name": "Level",
+          "display_name": "Education Level",
           "subsets_overlap": true,
           "values": [
             {"value": "pre-primary", "display_name": "Pre-primary"},
