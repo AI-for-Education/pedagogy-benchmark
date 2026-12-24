@@ -10,7 +10,7 @@ Nyankore, Pashto, Yoruba, ...), run on many LLMs, and published on the fab-ai.or
 It explains the whole process step by step, with the commands to run: adding a language,
 translating the benchmark (CDPK and SEND), preparing the
 dataset, running the models, checking the runs, building the results tables and publishing the
-scores to the leaderboard.
+scores to the leaderboard and, in the results schema, to GCS.
 
 ## Setup
 
@@ -91,6 +91,7 @@ Which model translated each language is recorded in `data/translation_log.json`.
 | File | What |
 |---|---|
 | [`scripts/README.md`](scripts/README.md) | **the pipeline, step by step** |
+| [Results schema](https://github.com/Fab-Inc/fab-benchmarks-configs/blob/tmp/results-schema/docs/results_schema.md) (fab-benchmarks-configs, branch `tmp/results-schema`) | the format of the files published to GCS (`results_config.json`, `<benchmark>_metadata.json`, `_metric_data.csv`, `_response_data.csv`) |
 | [fab-benchmarks-configs README](https://github.com/Fab-Inc/fab-benchmarks-configs#adding-a-new-model) | adding a new model: `custom_models.yaml`, `models.csv`, providers, deploying models, checking the leaderboard upload |
 | [`RERUN_FEATURE_PLAN.md`](RERUN_FEATURE_PLAN.md) | plan, not implemented: a `--rerun` option that retries only the failed API calls |
 | [`llm-hardware-tier-methodology.md`](llm-hardware-tier-methodology.md) | how models are mapped to hardware tiers in `create_multilingual_comparison_plots.py` |

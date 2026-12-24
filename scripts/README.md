@@ -25,6 +25,7 @@ the commands to run. All scripts below are run **from the repository root, on th
 | 5 | Check the runs *(optional, recommended before publishing)* | `count_runs.py`, `count_failures.py` | tables in the terminal |
 | 6 | Build the results tables | `create_results.py` | `data/results/cdpk_multilingual_model_performance*.csv` |
 | 7 | Publish to the leaderboard | `format_data_web.py` (**WIP**) | `data/web/*.json`, Azure upload |
+| 7b | Publish result files to GCS (results schema v1.0) | `write_results_files.py`, `upload_results.py` | `results/CDPK-<code>/`, `gs://fab-benchmarks-hub/benchmarks/` |
 | 8 | Save and share | `merge_cache.py`, `dvc push`, `git push` | |
 
 `<lang>` is the base language name used for translation (e.g. `swahili`). `<Slug>` is the folder
